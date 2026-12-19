@@ -1,0 +1,19 @@
+{
+  "status": "frozen-before-first-run",
+  "createdAt": "2026-10-15",
+  "notes": "由开发代理生成的首轮未见问法，不等同于产品负责人或领域专家签核。首次运行后只记录原始结果，不使用本文件继续调参。",
+  "cases": [
+    { "id": "h01", "question": "等待模型开始说出第一个词的时间属于什么指标？", "expectedNodeIds": ["inference"] },
+    { "id": "h02", "question": "缓存块为什么不必放在连续的 GPU 内存里？", "expectedNodeIds": ["paged"] },
+    { "id": "h03", "question": "解码时旧请求结束后立刻补入新请求是什么机制？", "expectedNodeIds": ["continuous"] },
+    { "id": "h04", "question": "把模型权重压缩成四位表示能节省什么？", "expectedNodeIds": ["quantization"] },
+    { "id": "h05", "question": "不同机器各处理一批数据后怎样保持梯度一致？", "expectedNodeIds": ["training"] },
+    { "id": "h06", "question": "让回答先查私有资料并附上证据属于什么方法？", "expectedNodeIds": ["rag"] },
+    { "id": "h07", "question": "大规模语义搜索怎样快速找到相近的嵌入？", "expectedNodeIds": ["vector"] },
+    { "id": "h08", "question": "图片和句子如何通过对比目标学习共同语义？", "expectedNodeIds": ["clip"] },
+    { "id": "h09", "question": "什么模型能够同时看图片并理解语言？", "expectedNodeIds": ["multimodal"] },
+    { "id": "h10", "question": "保存历史 K 和 V 为什么能避免重复解码计算？", "expectedNodeIds": ["kv"] },
+    { "id": "h11", "question": "法式酸面包应该怎样控制发酵温度？", "expectedNodeIds": [], "expectNoMatch": true },
+    { "id": "h12", "question": "行政诉讼的法定起诉期限是多久？", "expectedNodeIds": [], "expectNoMatch": true }
+  ]
+}

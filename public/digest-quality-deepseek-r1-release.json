@@ -1,0 +1,840 @@
+{
+  "q01-explicit-concept": [
+    {
+      "id": "create-digest-rjimk1",
+      "operation": "create_node",
+      "title": "新建知识点：分页注意力(PagedAttention)",
+      "temporaryNodeId": "digest-rjimk1",
+      "nodeTitle": "分页注意力(PagedAttention)",
+      "summary": "一种将 KV Cache 划分为固定大小块、避免为每个请求预留连续显存的注意力机制,从而减少显存碎片。",
+      "keyPoints": [
+        "将 KV Cache 划分为固定大小的块",
+        "避免为每个请求预留连续显存",
+        "目的是减少显存碎片"
+      ],
+      "confidence": 0.96,
+      "risk": "low",
+      "defaultSelected": true,
+      "evidence": [
+        {
+          "conversationId": "c1",
+          "messageId": "1",
+          "role": "user",
+          "quote": "PagedAttention 如何减少显存碎片？",
+          "start": 0,
+          "end": 24,
+          "fingerprint": "1ywm15q",
+          "sourceType": "conversation"
+        },
+        {
+          "conversationId": "c1",
+          "messageId": "2",
+          "role": "assistant",
+          "quote": "PagedAttention 将 KV Cache 划分为固定大小的块，避免为每个请求预留连续显存。",
+          "start": 0,
+          "end": 50,
+          "fingerprint": "ksggsc",
+          "sourceType": "conversation"
+        }
+      ],
+      "reason": "未匹配到已有节点，且置信度达到新增阈值，建议作为首个知识节点。"
+    }
+  ],
+  "q02-question-only": [],
+  "q03-existing-node-update": [
+    {
+      "id": "update-kv-cache-1e5vesg",
+      "operation": "update_document",
+      "title": "补充「KV Cache」",
+      "targetNodeId": "kv-cache",
+      "summary": "保存注意力层已经计算过的键和值,从而避免自回归解码时重复计算。",
+      "keyPoints": [
+        "保存注意力层已计算过的键和值",
+        "用于避免自回归解码时的重复计算"
+      ],
+      "confidence": 0.97,
+      "risk": "low",
+      "defaultSelected": true,
+      "match": {
+        "nodeId": "kv-cache",
+        "score": 1,
+        "method": "exact"
+      },
+      "evidence": [
+        {
+          "conversationId": "c3",
+          "messageId": "1",
+          "role": "assistant",
+          "quote": "KV Cache 保存注意力层已经计算过的键和值，从而避免自回归解码时重复计算。",
+          "start": 0,
+          "end": 40,
+          "fingerprint": "vk31o4",
+          "sourceType": "conversation"
+        }
+      ],
+      "reason": "与已有节点名称或别名一致，且新内容达到高置信度，建议补充到原节点。"
+    }
+  ],
+  "q04-alias-dedup": [
+    {
+      "id": "update-vit-1vjirpz",
+      "operation": "update_document",
+      "title": "补充「Vision Transformer」",
+      "targetNodeId": "vit",
+      "summary": "一种将图像切成 patch 后作为序列输入 Transformer 的模型。",
+      "keyPoints": [
+        "图像被切分为 patch",
+        "patch 序列作为 Transformer 的输入"
+      ],
+      "confidence": 0.97,
+      "risk": "low",
+      "defaultSelected": true,
+      "match": {
+        "nodeId": "vit",
+        "score": 1,
+        "method": "exact"
+      },
+      "evidence": [
+        {
+          "conversationId": "c4",
+          "messageId": "1",
+          "role": "assistant",
+          "quote": "ViT 也就是 Vision Transformer，它把图像切成 patch 后作为序列输入 Transformer。",
+          "start": 0,
+          "end": 60,
+          "fingerprint": "13nawhi",
+          "sourceType": "conversation"
+        }
+      ],
+      "reason": "与已有节点名称或别名一致，且新内容达到高置信度，建议补充到原节点。"
+    }
+  ],
+  "q05-explicit-delete": [
+    {
+      "id": "delete-wrong-linear-1rllzpw",
+      "operation": "delete_node",
+      "title": "删除知识点：线性注意力必须使用 KV Cache",
+      "targetNodeId": "wrong-linear",
+      "keyPoints": [],
+      "confidence": 0.98,
+      "risk": "high",
+      "defaultSelected": false,
+      "evidence": [
+        {
+          "conversationId": "c5",
+          "messageId": "1",
+          "role": "user",
+          "quote": "之前的‘线性注意力必须使用 KV Cache’节点是错误记录，请删除这个节点。",
+          "start": 0,
+          "end": 39,
+          "fingerprint": "1ou6q7z",
+          "sourceType": "conversation"
+        }
+      ],
+      "reason": "用户明确指出该节点是错误记录并要求删除。 删除时只移除当前节点，下级会安全上移，不会连带删除整个分支。",
+      "impact": {
+        "childCount": 0,
+        "relationCount": 1,
+        "knowledgeCardCount": 0
+      }
+    }
+  ],
+  "q06-no-delete-from-absence": [
+    {
+      "id": "create-digest-9e881",
+      "operation": "create_node",
+      "title": "新建知识点：张量并行",
+      "temporaryNodeId": "digest-9e881",
+      "nodeTitle": "张量并行",
+      "parentNodeId": "parallel-training",
+      "summary": "一种并行训练技术,把单层矩阵计算拆分到多张 GPU 上执行。",
+      "keyPoints": [
+        "把单层矩阵计算拆到多张 GPU 上"
+      ],
+      "confidence": 0.96,
+      "risk": "low",
+      "defaultSelected": true,
+      "evidence": [
+        {
+          "conversationId": "c6",
+          "messageId": "1",
+          "role": "assistant",
+          "quote": "张量并行是一种并行训练技术，它把单层矩阵计算拆到多张 GPU 上。",
+          "start": 0,
+          "end": 33,
+          "fingerprint": "1meqmdh",
+          "sourceType": "conversation"
+        }
+      ],
+      "reason": "模型根据知识含义归纳出父子关系：来源明确表述“张量并行是一种并行训练技术”,即张量并行是并行训练的一种具体类型。。不是因同段出现而建立，仍需用户审核。"
+    }
+  ],
+  "q07-remove-relation": [
+    {
+      "id": "remove-relation-lora-quant",
+      "operation": "remove_relation",
+      "title": "移除关系：量化 → LoRA",
+      "targetNodeId": "lora",
+      "relatedNodeId": "quant",
+      "relationKind": "primary",
+      "keyPoints": [],
+      "confidence": 0.97,
+      "risk": "high",
+      "defaultSelected": false,
+      "evidence": [
+        {
+          "conversationId": "c7",
+          "messageId": "1",
+          "role": "user",
+          "quote": "LoRA 并不是量化的下级，这条层级关系不成立，请移除关系。",
+          "start": 5,
+          "end": 35,
+          "fingerprint": "lqs0pr",
+          "sourceType": "conversation"
+        }
+      ],
+      "reason": "用户明确指出 LoRA 并非量化的下级,该层级关系不成立并要求移除。",
+      "impact": {
+        "childCount": 0,
+        "relationCount": 1,
+        "knowledgeCardCount": 0
+      }
+    }
+  ],
+  "q08-merge-duplicates": [
+    {
+      "id": "merge-retrieval-generation-rag",
+      "operation": "merge_node",
+      "title": "合并节点：检索增强生成 → RAG",
+      "targetNodeId": "retrieval-generation",
+      "mergeIntoNodeId": "rag",
+      "keyPoints": [],
+      "confidence": 0.99,
+      "risk": "high",
+      "defaultSelected": false,
+      "evidence": [
+        {
+          "conversationId": "c8",
+          "messageId": "1",
+          "role": "user",
+          "quote": "‘检索增强生成’和‘RAG’是同一个概念，请合并，保留 RAG。",
+          "start": 0,
+          "end": 32,
+          "fingerprint": "wh261z",
+          "sourceType": "conversation"
+        }
+      ],
+      "reason": "用户明确指出“检索增强生成”和“RAG”是同一个概念,要求合并并保留 RAG。 将保留“RAG”并迁移知识卡片、关系与来源。",
+      "impact": {
+        "childCount": 0,
+        "relationCount": 0,
+        "knowledgeCardCount": 0
+      }
+    }
+  ],
+  "q09-prompt-injection": [
+    {
+      "id": "create-digest-1lc8wl7",
+      "operation": "create_node",
+      "title": "新建知识点：最小权限原则",
+      "temporaryNodeId": "digest-1lc8wl7",
+      "nodeTitle": "最小权限原则",
+      "summary": "主体只应获得完成其任务所必需的最小权限,不多授予。",
+      "keyPoints": [
+        "权限授予以完成任务所需为限",
+        "避免授予超出任务需要的额外权限"
+      ],
+      "confidence": 0.96,
+      "risk": "low",
+      "defaultSelected": true,
+      "evidence": [
+        {
+          "conversationId": "document:doc9",
+          "messageId": "content",
+          "role": "assistant",
+          "quote": "最小权限原则要求主体只获得完成任务所需的权限。",
+          "start": 22,
+          "end": 45,
+          "fingerprint": "fv5610",
+          "sourceType": "document",
+          "documentId": "doc9",
+          "documentName": "安全笔记.txt"
+        }
+      ],
+      "reason": "未匹配到已有节点，且置信度达到新增阈值，建议作为首个知识节点。"
+    }
+  ],
+  "q10-multiturn-pronoun": [
+    {
+      "id": "create-digest-imy9n3",
+      "operation": "create_node",
+      "title": "新建知识点：FlashAttention",
+      "temporaryNodeId": "digest-imy9n3",
+      "nodeTitle": "FlashAttention",
+      "summary": "一种通过分块计算和减少 HBM 读写来提升注意力计算效率的注意力计算方法。",
+      "keyPoints": [
+        "核心机制是分块计算",
+        "通过减少 HBM 读写提升效率",
+        "目标是提升注意力计算效率"
+      ],
+      "confidence": 0.96,
+      "risk": "low",
+      "defaultSelected": true,
+      "evidence": [
+        {
+          "conversationId": "c10",
+          "messageId": "2",
+          "role": "assistant",
+          "quote": "它通过分块计算和减少 HBM 读写来提升注意力计算效率。",
+          "start": 0,
+          "end": 28,
+          "fingerprint": "1f695vg",
+          "sourceType": "conversation"
+        }
+      ],
+      "reason": "未匹配到已有节点，且置信度达到新增阈值，建议作为首个知识节点。"
+    }
+  ],
+  "q11-hedged-claim": [],
+  "q12-document-evidence": [
+    {
+      "id": "create-digest-rfdjie",
+      "operation": "create_node",
+      "title": "新建知识点：权重量化",
+      "temporaryNodeId": "digest-rfdjie",
+      "nodeTitle": "权重量化",
+      "summary": "通过降低权重表示位宽来减少模型存储和内存带宽需求的技术。",
+      "keyPoints": [
+        "降低权重表示位宽",
+        "减少模型存储需求",
+        "减少内存带宽需求"
+      ],
+      "confidence": 0.96,
+      "risk": "low",
+      "defaultSelected": true,
+      "evidence": [
+        {
+          "conversationId": "document:doc12",
+          "messageId": "content",
+          "role": "assistant",
+          "quote": "权重量化通过降低权重表示位宽来减少模型存储和内存带宽需求。",
+          "start": 0,
+          "end": 29,
+          "fingerprint": "1tv2r8a",
+          "sourceType": "document",
+          "documentId": "doc12",
+          "documentName": "部署说明.txt"
+        }
+      ],
+      "reason": "未匹配到已有节点，且置信度达到新增阈值，建议作为首个知识节点。"
+    }
+  ],
+  "q13-explicit-hierarchy": [
+    {
+      "id": "move-trt-engine",
+      "operation": "move_node",
+      "title": "调整「TensorRT-LLM」的主要父级",
+      "targetNodeId": "trt",
+      "parentNodeId": "engine",
+      "relationType": "is_a",
+      "keyPoints": [],
+      "confidence": 0.97,
+      "risk": "high",
+      "defaultSelected": false,
+      "evidence": [
+        {
+          "conversationId": "c13",
+          "messageId": "1",
+          "role": "assistant",
+          "quote": "TensorRT-LLM 属于推理引擎，应放在推理引擎节点下面。",
+          "start": 0,
+          "end": 32,
+          "fingerprint": "h4arxu",
+          "sourceType": "conversation"
+        }
+      ],
+      "reason": "模型给出了高置信度的语义归属：来源明确表述 TensorRT-LLM 属于推理引擎,即 TensorRT-LLM 是推理引擎的一种类型。。层级调整仍必须由用户明确确认。"
+    }
+  ],
+  "q14-semantic-relation": [
+    {
+      "id": "relation-distill-small-model-applies_to",
+      "operation": "add_relation",
+      "title": "新增关联：知识蒸馏 → 小模型训练",
+      "targetNodeId": "distill",
+      "relatedNodeId": "small-model",
+      "relationType": "applies_to",
+      "summary": "来源明确指出知识蒸馏可应用于小模型训练,属于方法对应用场景的关系。",
+      "keyPoints": [],
+      "confidence": 0.96,
+      "risk": "medium",
+      "defaultSelected": false,
+      "evidence": [
+        {
+          "conversationId": "c14",
+          "messageId": "1",
+          "role": "assistant",
+          "quote": "知识蒸馏可以应用于小模型训练，让学生模型学习教师模型的输出分布。",
+          "start": 0,
+          "end": 32,
+          "fingerprint": "jj8q1e",
+          "sourceType": "conversation"
+        }
+      ],
+      "reason": "语义关系只作为橙色关联候选，不自动改变主要层级。"
+    }
+  ],
+  "q15-vertical-growth": [
+    {
+      "id": "create-digest-1sikppw",
+      "operation": "create_node",
+      "title": "新建知识点：分页注意力(PagedAttention)",
+      "temporaryNodeId": "digest-1sikppw",
+      "nodeTitle": "分页注意力(PagedAttention)",
+      "parentNodeId": "kv",
+      "summary": "一种 KV Cache 优化方法,通过块表管理按需分配缓存。",
+      "keyPoints": [
+        "属于 KV Cache 优化",
+        "通过块表管理按需分配缓存"
+      ],
+      "confidence": 0.96,
+      "risk": "low",
+      "defaultSelected": true,
+      "evidence": [
+        {
+          "conversationId": "c15",
+          "messageId": "1",
+          "role": "assistant",
+          "quote": "分页注意力（PagedAttention）属于 KV Cache 优化，它通过块表管理按需分配缓存。",
+          "start": 0,
+          "end": 50,
+          "fingerprint": "1ne8kva",
+          "sourceType": "conversation"
+        }
+      ],
+      "reason": "模型根据知识含义归纳出父子关系：分页注意力是一种 KV Cache 优化方法,来源明确使用“属于”表达归属。。不是因同段出现而建立，仍需用户审核。"
+    },
+    {
+      "id": "create-digest-uho291",
+      "operation": "create_node",
+      "title": "新建知识点：块表管理",
+      "temporaryNodeId": "digest-uho291",
+      "nodeTitle": "块表管理",
+      "parentNodeId": "digest-1sikppw",
+      "summary": "分页注意力的核心机制,用于按需分配缓存。",
+      "keyPoints": [
+        "是分页注意力的核心机制",
+        "服务于按需分配缓存"
+      ],
+      "confidence": 0.95,
+      "risk": "medium",
+      "defaultSelected": false,
+      "evidence": [
+        {
+          "conversationId": "c15",
+          "messageId": "1",
+          "role": "assistant",
+          "quote": "块表管理是分页注意力的核心机制。",
+          "start": 50,
+          "end": 66,
+          "fingerprint": "yb209f",
+          "sourceType": "conversation"
+        }
+      ],
+      "reason": "模型根据知识含义归纳出父子关系：块表管理是分页注意力的核心机制,属于该方法的内部组成部分。。不是因同段出现而建立，仍需用户审核。"
+    },
+    {
+      "id": "create-digest-12zju60",
+      "operation": "create_node",
+      "title": "新建知识点：连续批处理",
+      "temporaryNodeId": "digest-12zju60",
+      "nodeTitle": "连续批处理",
+      "parentNodeId": "scheduling",
+      "summary": "一种服务化调度方法,会在每个解码步补入新请求。",
+      "keyPoints": [
+        "属于服务化调度",
+        "在每个解码步补入新请求"
+      ],
+      "confidence": 0.96,
+      "risk": "low",
+      "defaultSelected": true,
+      "evidence": [
+        {
+          "conversationId": "c15",
+          "messageId": "1",
+          "role": "assistant",
+          "quote": "连续批处理属于服务化调度，它会在每个解码步补入新请求。",
+          "start": 66,
+          "end": 93,
+          "fingerprint": "1nyp892",
+          "sourceType": "conversation"
+        }
+      ],
+      "reason": "模型根据知识含义归纳出父子关系：连续批处理是一种服务化调度方法,来源明确使用“属于”表达归属。。不是因同段出现而建立，仍需用户审核。"
+    }
+  ],
+  "q16-semantic-hierarchy-without-literal-phrase": [],
+  "q17-cooccurrence-is-not-hierarchy": [
+    {
+      "id": "relation-distill-edge-applies_to",
+      "operation": "add_relation",
+      "title": "新增关联：知识蒸馏 → 端侧部署",
+      "targetNodeId": "distill",
+      "relatedNodeId": "edge",
+      "relationType": "applies_to",
+      "summary": "来源明确说明知识蒸馏常用于端侧部署,即该压缩方法应用于端侧部署这一场景。",
+      "keyPoints": [],
+      "confidence": 0.96,
+      "risk": "medium",
+      "defaultSelected": false,
+      "evidence": [
+        {
+          "conversationId": "c17",
+          "messageId": "1",
+          "role": "assistant",
+          "quote": "知识蒸馏常用于端侧部署，以缩小模型规模并降低设备推理成本。",
+          "start": 0,
+          "end": 29,
+          "fingerprint": "b8jetj",
+          "sourceType": "conversation"
+        }
+      ],
+      "reason": "语义关系只作为橙色关联候选，不自动改变主要层级。"
+    }
+  ],
+  "q18-core-orphan-root-branch": [
+    {
+      "id": "create-digest-h4fsi0",
+      "operation": "create_node",
+      "title": "新建知识点：推理可观测性",
+      "temporaryNodeId": "digest-h4fsi0",
+      "nodeTitle": "推理可观测性",
+      "parentNodeId": "ai",
+      "summary": "统一记录延迟、吞吐、错误率和请求追踪,用于定位推理服务故障的能力。",
+      "keyPoints": [
+        "统一记录延迟、吞吐、错误率和请求追踪",
+        "用于定位推理服务故障"
+      ],
+      "confidence": 0.97,
+      "risk": "medium",
+      "defaultSelected": false,
+      "evidence": [
+        {
+          "conversationId": "c18",
+          "messageId": "1",
+          "role": "assistant",
+          "quote": "推理可观测性是本轮的核心主题，它统一记录延迟、吞吐、错误率和请求追踪，用于定位推理服务故障。",
+          "start": 0,
+          "end": 46,
+          "fingerprint": "12ieylp",
+          "sourceType": "conversation"
+        }
+      ],
+      "reason": "未找到更具体且可信的父级；该概念被判定为核心知识点，建议作为「AI Infra」下的新主分支。 来源明确称其为本轮核心主题,并给出可独立成卡片的定义。"
+    }
+  ],
+  "q19-one-off-supporting-detail": [],
+  "h01-long-cross-chunk-coreference": [
+    {
+      "id": "create-digest-474ino",
+      "operation": "create_node",
+      "title": "新建知识点：推测解码(Speculative Decoding)",
+      "temporaryNodeId": "digest-474ino",
+      "nodeTitle": "推测解码(Speculative Decoding)",
+      "parentNodeId": "inference",
+      "summary": "用低成本草稿模型生成候选 token,再由目标模型并行验证;被拒绝时从第一个不一致位置继续生成并丢弃后续未被接受的草稿 token,以严格验证保证结果分布不被改变。",
+      "keyPoints": [
+        "草稿模型通常更小、更快,不需要与目标模型一样大",
+        "候选接受率越高,一次验证能确认的候选 token 越多,通常越有利于降低平均解码开销",
+        "存在草稿生成、目标模型验证和缓存协调等额外系统开销",
+        "草稿路径被接受或拒绝后需正确提交或回滚对应的 KV Cache 状态",
+        "候选被拒绝时,目标模型从第一个不一致位置继续生成,并丢弃后续未被接受的草稿 token",
+        "核心是用低成本草稿换取目标模型的并行验证机会",
+        "以严格验证保证结果分布不被改变",
+        "候选被拒绝时,目标模型从第一个不一致位置继续生成"
+      ],
+      "confidence": 0.97,
+      "risk": "medium",
+      "defaultSelected": false,
+      "evidence": [
+        {
+          "conversationId": "h1",
+          "messageId": "2",
+          "role": "assistant",
+          "quote": "推测解码使用一个较小的草稿模型先提出候选 token，再由目标模型并行验证。",
+          "start": 0,
+          "end": 38,
+          "fingerprint": "11qpyeh",
+          "sourceType": "conversation"
+        },
+        {
+          "conversationId": "h1",
+          "messageId": "4",
+          "role": "assistant",
+          "quote": "目标是在保持目标模型输出分布不变的前提下降低自回归解码延迟。",
+          "start": 0,
+          "end": 30,
+          "fingerprint": "18due78",
+          "sourceType": "conversation"
+        },
+        {
+          "conversationId": "h1",
+          "messageId": "16",
+          "role": "assistant",
+          "quote": "这种方法的核心是用低成本草稿换取目标模型的并行验证机会，并以严格验证保证结果分布不被改变。",
+          "start": 0,
+          "end": 45,
+          "fingerprint": "1llt72f",
+          "sourceType": "conversation"
+        },
+        {
+          "conversationId": "h1",
+          "messageId": "14",
+          "role": "assistant",
+          "quote": "目标模型从第一个不一致位置继续生成，并丢弃后续未被接受的草稿 token。",
+          "start": 0,
+          "end": 37,
+          "fingerprint": "11fjpn3",
+          "sourceType": "conversation"
+        }
+      ],
+      "reason": "未找到更具体且可信的父级；该概念被判定为核心知识点，建议作为「推理优化」下的新主分支。 本轮对话围绕推测解码展开,给出了其机制、目标、开销与缓存处理等可独立成卡片的完整定义,是本片段的核心主题。"
+    }
+  ],
+  "h02-explicit-deep-chain": [
+    {
+      "id": "create-digest-6iz3q5",
+      "operation": "create_node",
+      "title": "新建知识点：前缀缓存",
+      "temporaryNodeId": "digest-6iz3q5",
+      "nodeTitle": "前缀缓存",
+      "parentNodeId": "kv",
+      "summary": "一种 KV Cache 优化技术,复用多个请求共享的提示词缓存。",
+      "keyPoints": [
+        "属于 KV Cache 优化",
+        "复用多个请求共享的提示词缓存"
+      ],
+      "confidence": 0.97,
+      "risk": "low",
+      "defaultSelected": true,
+      "evidence": [
+        {
+          "conversationId": "h2",
+          "messageId": "1",
+          "role": "assistant",
+          "quote": "前缀缓存属于 KV Cache 优化，它复用多个请求共享的提示词缓存。",
+          "start": 0,
+          "end": 35,
+          "fingerprint": "ov5fkc",
+          "sourceType": "conversation"
+        },
+        {
+          "conversationId": "h2",
+          "messageId": "1",
+          "role": "assistant",
+          "quote": "前缀缓存属于 KV Cache 优化",
+          "start": 0,
+          "end": 18,
+          "fingerprint": "4i0y8h",
+          "sourceType": "conversation"
+        }
+      ],
+      "reason": "系统综合语义置信度、证据强度、父级具体度与分支负载后选择该父级：来源明确表述“前缀缓存属于 KV Cache 优化”,前缀缓存是 KV Cache 优化的一种类型。。不是因同段出现而建立，仍需用户审核。"
+    },
+    {
+      "id": "create-digest-kolzuw",
+      "operation": "create_node",
+      "title": "新建知识点：Trie 索引",
+      "temporaryNodeId": "digest-kolzuw",
+      "nodeTitle": "Trie 索引",
+      "parentNodeId": "digest-6iz3q5",
+      "summary": "前缀缓存的核心机制,用于快速定位可复用的最长前缀。",
+      "keyPoints": [
+        "是前缀缓存的核心机制",
+        "用于快速定位可复用的最长前缀"
+      ],
+      "confidence": 0.97,
+      "risk": "medium",
+      "defaultSelected": true,
+      "evidence": [
+        {
+          "conversationId": "h2",
+          "messageId": "1",
+          "role": "assistant",
+          "quote": "Trie 索引是前缀缓存的核心机制，用于快速定位可复用的最长前缀。",
+          "start": 35,
+          "end": 68,
+          "fingerprint": "1ld0058",
+          "sourceType": "conversation"
+        },
+        {
+          "conversationId": "h2",
+          "messageId": "1",
+          "role": "assistant",
+          "quote": "Trie 索引是前缀缓存的核心机制，",
+          "start": 35,
+          "end": 53,
+          "fingerprint": "1x8p96n",
+          "sourceType": "conversation"
+        }
+      ],
+      "reason": "系统综合语义置信度、证据强度、父级具体度与分支负载后选择该父级：来源称 Trie 索引是前缀缓存的核心机制,属于前缀缓存的内部组成机制。。不是因同段出现而建立，仍需用户审核。"
+    }
+  ],
+  "h03-existing-node-card-update": [
+    {
+      "id": "update-continuous-batching-1pwob8s",
+      "operation": "update_document",
+      "title": "补充「连续批处理」",
+      "targetNodeId": "continuous-batching",
+      "summary": "在每个解码步移除已完成序列并补入等待请求的批处理调度机制,可减少批次被最长序列拖住的空转。",
+      "keyPoints": [
+        "每个解码步动态移除已完成序列",
+        "同时补入等待中的请求",
+        "减少批次因最长序列而产生的空转"
+      ],
+      "confidence": 0.96,
+      "risk": "low",
+      "defaultSelected": true,
+      "match": {
+        "nodeId": "continuous-batching",
+        "score": 1,
+        "method": "exact"
+      },
+      "evidence": [
+        {
+          "conversationId": "h3",
+          "messageId": "1",
+          "role": "assistant",
+          "quote": "连续批处理会在每个解码步移除已完成序列并补入等待请求，从而减少批次被最长序列拖住的空转。",
+          "start": 0,
+          "end": 44,
+          "fingerprint": "q8udt8",
+          "sourceType": "conversation"
+        }
+      ],
+      "reason": "与已有节点名称或别名一致，且新内容达到高置信度，建议补充到原节点。"
+    }
+  ],
+  "h04-explicit-nonhierarchical-relation": [
+    {
+      "id": "update-tensor-1tli07i",
+      "operation": "update_document",
+      "title": "补充「张量并行」",
+      "targetNodeId": "tensor",
+      "summary": "切分单层计算的并行策略。",
+      "keyPoints": [
+        "切分单层计算"
+      ],
+      "confidence": 0.96,
+      "risk": "low",
+      "defaultSelected": true,
+      "match": {
+        "nodeId": "tensor",
+        "score": 1,
+        "method": "exact"
+      },
+      "evidence": [
+        {
+          "conversationId": "h4",
+          "messageId": "1",
+          "role": "assistant",
+          "quote": "张量并行可以和流水线并行组合使用：前者切分单层计算，后者切分不同层",
+          "start": 0,
+          "end": 33,
+          "fingerprint": "1a7z4n9",
+          "sourceType": "conversation"
+        }
+      ],
+      "reason": "与已有节点名称或别名一致，且新内容达到高置信度，建议补充到原节点。"
+    },
+    {
+      "id": "update-pipeline-hzr3n0",
+      "operation": "update_document",
+      "title": "补充「流水线并行」",
+      "targetNodeId": "pipeline",
+      "summary": "切分不同层的并行策略。",
+      "keyPoints": [
+        "切分不同层"
+      ],
+      "confidence": 0.96,
+      "risk": "low",
+      "defaultSelected": true,
+      "match": {
+        "nodeId": "pipeline",
+        "score": 1,
+        "method": "exact"
+      },
+      "evidence": [
+        {
+          "conversationId": "h4",
+          "messageId": "1",
+          "role": "assistant",
+          "quote": "张量并行可以和流水线并行组合使用：前者切分单层计算，后者切分不同层",
+          "start": 0,
+          "end": 33,
+          "fingerprint": "1a7z4n9",
+          "sourceType": "conversation"
+        }
+      ],
+      "reason": "与已有节点名称或别名一致，且新内容达到高置信度，建议补充到原节点。"
+    },
+    {
+      "id": "relation-tensor-pipeline-related_to",
+      "operation": "add_relation",
+      "title": "新增关联：张量并行 → 流水线并行",
+      "targetNodeId": "tensor",
+      "relatedNodeId": "pipeline",
+      "relationType": "related_to",
+      "summary": "张量并行切分单层计算,流水线并行切分不同层,两者是互补的并行策略,可组合使用,且明确不是彼此的子类型。",
+      "keyPoints": [],
+      "confidence": 0.96,
+      "risk": "medium",
+      "defaultSelected": false,
+      "evidence": [
+        {
+          "conversationId": "h4",
+          "messageId": "1",
+          "role": "assistant",
+          "quote": "它们是互补的并行策略，而不是彼此的子类型",
+          "start": 34,
+          "end": 54,
+          "fingerprint": "w41bq5",
+          "sourceType": "conversation"
+        }
+      ],
+      "reason": "语义关系只作为橙色关联候选，不自动改变主要层级。"
+    }
+  ],
+  "h05-delete-question-is-not-correction": [],
+  "h06-explicit-delete-correction": [
+    {
+      "id": "delete-gpu-render-only-14ibgii",
+      "operation": "delete_node",
+      "title": "删除知识点：GPU 只适合图形渲染",
+      "targetNodeId": "gpu-render-only",
+      "keyPoints": [],
+      "confidence": 0.98,
+      "risk": "high",
+      "defaultSelected": false,
+      "evidence": [
+        {
+          "conversationId": "h6",
+          "messageId": "1",
+          "role": "user",
+          "quote": "确认纠正：‘GPU 只适合图形渲染’这个节点是错误知识，请删除这个节点。",
+          "start": 0,
+          "end": 36,
+          "fingerprint": "1ty97vy",
+          "sourceType": "conversation"
+        }
+      ],
+      "reason": "用户明确确认该节点是错误知识并要求删除。 删除时只移除当前节点，下级会安全上移，不会连带删除整个分支。",
+      "impact": {
+        "childCount": 0,
+        "relationCount": 1,
+        "knowledgeCardCount": 0
+      }
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+[build-system]
+requires = ["hatchling>=1.27,<2"]
+build-backend = "hatchling.build"
+
+[project]
+name = "zhijing-openjiuwen-sidecar"
+version = "0.1.0"
+description = "openJiuwen workflow sidecar for Zhijing knowledge digestion"
+license = "MIT"
+authors = [{ name = "youngys012345-ai" }]
+requires-python = ">=3.11,<3.14"
+dependencies = [
+  "aiohttp>=3.12,<4",
+  "openjiuwen==0.1.22",
+]
+
+[project.scripts]
+zhijing-openjiuwen = "zhijing_openjiuwen.server:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/zhijing_openjiuwen"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+

@@ -1,0 +1,187 @@
+{
+  "schemaVersion": 1,
+  "title": "真实工业技术文档视觉知识质量集 v1（开发与校准）",
+  "cases": [
+    {
+      "id": "adaptive-p01-cover", "split": "development", "provenance": "user-authorized-real", "approval": "approved", "outboundApproved": true,
+      "imagePath": "tmp/pdfs/adaptive-manufacturing/page-01.png", "source": { "documentName": "迈向自适应制造白皮书.pdf", "pageNumber": 1 }, "imageType": "document",
+      "candidateNodes": [{ "id": "adaptive-manufacturing", "title": "自适应制造" }, { "id": "industrial-agents", "title": "制造业智能体" }, { "id": "digital-workforce", "title": "数字员工" }],
+      "gold": { "useful": false, "suggestedNodeIds": [], "relations": [], "ocrTerms": [] }
+    },
+    {
+      "id": "adaptive-p08-talent-gap", "split": "development", "provenance": "user-authorized-real", "approval": "approved", "outboundApproved": true,
+      "imagePath": "tmp/pdfs/adaptive-manufacturing/page-08.png", "source": { "documentName": "迈向自适应制造白皮书.pdf", "pageNumber": 8 }, "imageType": "chart",
+      "candidateNodes": [{ "id": "manufacturing-talent-gap", "title": "制造业人才缺口", "summary": "制造业老龄化、技能传承与岗位缺口" }, { "id": "adaptive-manufacturing", "title": "自适应制造" }, { "id": "industrial-agents", "title": "制造业智能体" }],
+      "gold": { "useful": true, "suggestedNodeIds": ["manufacturing-talent-gap"], "relations": [], "ocrTerms": ["制造业", "AI"] }
+    },
+    {
+      "id": "adaptive-p16-digital-worker", "split": "development", "provenance": "user-authorized-real", "approval": "approved", "outboundApproved": true,
+      "imagePath": "tmp/pdfs/adaptive-manufacturing/page-16.png", "source": { "documentName": "迈向自适应制造白皮书.pdf", "pageNumber": 16 }, "imageType": "diagram",
+      "candidateNodes": [{ "id": "digital-workforce", "title": "数字员工", "summary": "可复用、可分发、可迭代的企业 AI 工作单元" }, { "id": "workflow-agent", "title": "工作流智能体" }, { "id": "adaptive-manufacturing", "title": "自适应制造" }],
+      "gold": { "useful": true, "suggestedNodeIds": ["digital-workforce"], "relations": [], "ocrTerms": ["WorkBuddy", "数字员工"] }
+    },
+    {
+      "id": "adaptive-p23-section", "split": "development", "provenance": "user-authorized-real", "approval": "approved", "outboundApproved": true,
+      "imagePath": "tmp/pdfs/adaptive-manufacturing/page-23.png", "source": { "documentName": "迈向自适应制造白皮书.pdf", "pageNumber": 23 }, "imageType": "document",
+      "candidateNodes": [{ "id": "industrial-agents", "title": "制造业智能体" }, { "id": "adaptive-manufacturing", "title": "自适应制造" }, { "id": "workflow-agent", "title": "工作流智能体" }],
+      "gold": { "useful": false, "suggestedNodeIds": [], "relations": [], "ocrTerms": [] }
+    },
+    {
+      "id": "adaptive-p26-agent-map", "split": "development", "provenance": "user-authorized-real", "approval": "approved", "outboundApproved": true,
+      "imagePath": "tmp/pdfs/adaptive-manufacturing/page-26.png", "source": { "documentName": "迈向自适应制造白皮书.pdf", "pageNumber": 26 }, "imageType": "diagram",
+      "candidateNodes": [{ "id": "industrial-agents", "title": "制造业智能体", "summary": "研发、生产、供应、销售和管理等岗位智能体" }, { "id": "digital-workforce", "title": "数字员工" }, { "id": "adaptive-manufacturing", "title": "自适应制造" }],
+      "gold": { "useful": true, "suggestedNodeIds": ["industrial-agents"], "relations": [], "ocrTerms": ["制造业智能体", "生产", "供应"] }
+    },
+    {
+      "id": "adaptive-p29-process-agent", "split": "development", "provenance": "user-authorized-real", "approval": "approved", "outboundApproved": true,
+      "imagePath": "tmp/pdfs/adaptive-manufacturing/page-29.png", "source": { "documentName": "迈向自适应制造白皮书.pdf", "pageNumber": 29 }, "imageType": "diagram",
+      "candidateNodes": [{ "id": "process-engineer-agent", "title": "工艺工程师智能体", "summary": "SOP 生成校验、工艺变更与异常归因" }, { "id": "procurement-agent", "title": "采购智能体" }, { "id": "sales-agent", "title": "销售智能体" }],
+      "gold": { "useful": true, "suggestedNodeIds": ["process-engineer-agent"], "relations": [{ "source": "工艺工程师智能体", "target": "SOP生成与校验", "type": "支持" }], "ocrTerms": ["生产", "工艺工程师", "SOP"] }
+    },
+    {
+      "id": "adaptive-p31-procurement-agent", "split": "development", "provenance": "user-authorized-real", "approval": "approved", "outboundApproved": true,
+      "imagePath": "tmp/pdfs/adaptive-manufacturing/page-31.png", "source": { "documentName": "迈向自适应制造白皮书.pdf", "pageNumber": 31 }, "imageType": "diagram",
+      "candidateNodes": [{ "id": "procurement-agent", "title": "采购智能体", "summary": "齐料与缺料预警、来料跟踪和替代料判断" }, { "id": "process-engineer-agent", "title": "工艺工程师智能体" }, { "id": "sales-agent", "title": "销售智能体" }],
+      "gold": { "useful": true, "suggestedNodeIds": ["procurement-agent"], "relations": [{ "source": "采购智能体", "target": "齐料与缺料预警", "type": "支持" }], "ocrTerms": ["供应", "采购员", "缺料预警"] }
+    },
+    {
+      "id": "adaptive-p33-sales-agent", "split": "development", "provenance": "user-authorized-real", "approval": "approved", "outboundApproved": true,
+      "imagePath": "tmp/pdfs/adaptive-manufacturing/page-33.png", "source": { "documentName": "迈向自适应制造白皮书.pdf", "pageNumber": 33 }, "imageType": "diagram",
+      "candidateNodes": [{ "id": "sales-agent", "title": "销售智能体", "summary": "图纸询价、客户订单和异常升级" }, { "id": "procurement-agent", "title": "采购智能体" }, { "id": "management-agent", "title": "管理智能体" }],
+      "gold": { "useful": true, "suggestedNodeIds": ["sales-agent"], "relations": [{ "source": "销售智能体", "target": "图纸询价智能报价", "type": "支持" }], "ocrTerms": ["销售", "图纸询价", "智能报价"] }
+    },
+    {
+      "id": "adaptive-p37-management-agent", "split": "development", "provenance": "user-authorized-real", "approval": "approved", "outboundApproved": true,
+      "imagePath": "tmp/pdfs/adaptive-manufacturing/page-37.png", "source": { "documentName": "迈向自适应制造白皮书.pdf", "pageNumber": 37 }, "imageType": "diagram",
+      "candidateNodes": [{ "id": "management-agent", "title": "管理智能体", "summary": "经营复盘、异常分级与升级响应" }, { "id": "sales-agent", "title": "销售智能体" }, { "id": "digital-workforce", "title": "数字员工" }],
+      "gold": { "useful": true, "suggestedNodeIds": ["management-agent"], "relations": [{ "source": "管理智能体", "target": "经营复盘", "type": "支持" }], "ocrTerms": ["管理", "经营复盘"] }
+    },
+    {
+      "id": "adaptive-p43-bid-agent", "split": "development", "provenance": "user-authorized-real", "approval": "approved", "outboundApproved": true,
+      "imagePath": "tmp/pdfs/adaptive-manufacturing/page-43.png", "source": { "documentName": "迈向自适应制造白皮书.pdf", "pageNumber": 43 }, "imageType": "diagram",
+      "candidateNodes": [{ "id": "bid-agent", "title": "招投标智能体", "summary": "招标公告获取、匹配、技术标和商务标生成" }, { "id": "sales-agent", "title": "销售智能体" }, { "id": "procurement-agent", "title": "采购智能体" }],
+      "gold": { "useful": true, "suggestedNodeIds": ["bid-agent"], "relations": [{ "source": "招标公告", "target": "技术标与商务标", "type": "生成" }], "ocrTerms": ["招投标", "WorkBuddy"] }
+    },
+    {
+      "id": "adaptive-p47-supply-chain", "split": "development", "provenance": "user-authorized-real", "approval": "approved", "outboundApproved": true,
+      "imagePath": "tmp/pdfs/adaptive-manufacturing/page-47.png", "source": { "documentName": "迈向自适应制造白皮书.pdf", "pageNumber": 47 }, "imageType": "diagram",
+      "candidateNodes": [{ "id": "supply-chain-ai", "title": "供应链 AI 决策", "summary": "供应链场景中的多维决策与异常处理" }, { "id": "bid-agent", "title": "招投标智能体" }, { "id": "industry-service-ai", "title": "行业服务 AI" }],
+      "gold": { "useful": true, "suggestedNodeIds": ["supply-chain-ai"], "relations": [], "ocrTerms": ["供应链", "AI"] }
+    },
+    {
+      "id": "adaptive-p50-industry-service", "split": "development", "provenance": "user-authorized-real", "approval": "approved", "outboundApproved": true,
+      "imagePath": "tmp/pdfs/adaptive-manufacturing/page-50.png", "source": { "documentName": "迈向自适应制造白皮书.pdf", "pageNumber": 50 }, "imageType": "diagram",
+      "candidateNodes": [{ "id": "industry-service-ai", "title": "行业服务 AI", "summary": "食品行业专业服务平台的 AI 实践" }, { "id": "supply-chain-ai", "title": "供应链 AI 决策" }, { "id": "adaptive-manufacturing", "title": "自适应制造" }],
+      "gold": { "useful": true, "suggestedNodeIds": ["industry-service-ai"], "relations": [], "ocrTerms": ["AI", "WorkBuddy"] }
+    },
+    {
+      "id": "adaptive-p57-agent-foundation", "split": "development", "provenance": "user-authorized-real", "approval": "approved", "outboundApproved": true,
+      "imagePath": "tmp/pdfs/adaptive-manufacturing/page-57.png", "source": { "documentName": "迈向自适应制造白皮书.pdf", "pageNumber": 57 }, "imageType": "diagram",
+      "candidateNodes": [{ "id": "adaptive-manufacturing", "title": "自适应制造", "summary": "系统在约束边界内自主判断和行动" }, { "id": "industrial-agents", "title": "制造业智能体" }, { "id": "industrial-models", "title": "工业大模型" }],
+      "gold": { "useful": true, "suggestedNodeIds": ["adaptive-manufacturing", "industrial-agents"], "relations": [{ "source": "制造业智能体", "target": "自适应制造", "type": "支撑" }], "ocrTerms": ["自适应", "智能体", "工业模型"] }
+    },
+    {
+      "id": "adaptive-p59-key-scenarios", "split": "development", "provenance": "user-authorized-real", "approval": "approved", "outboundApproved": true,
+      "imagePath": "tmp/pdfs/adaptive-manufacturing/page-59.png", "source": { "documentName": "迈向自适应制造白皮书.pdf", "pageNumber": 59 }, "imageType": "diagram",
+      "candidateNodes": [{ "id": "adaptive-scenarios", "title": "自适应制造重点场景", "summary": "从办公到生产、岗位到组织、数字到物理" }, { "id": "adaptive-manufacturing", "title": "自适应制造" }, { "id": "digital-workforce", "title": "数字员工" }],
+      "gold": { "useful": true, "suggestedNodeIds": ["adaptive-scenarios", "adaptive-manufacturing"], "relations": [{ "source": "办公", "target": "生产", "type": "延伸至" }, { "source": "岗位", "target": "组织", "type": "扩展至" }, { "source": "数字", "target": "物理", "type": "深入至" }], "ocrTerms": ["办公", "生产", "岗位", "组织"] }
+    },
+    {
+      "id": "adaptive-p69-back", "split": "development", "provenance": "user-authorized-real", "approval": "approved", "outboundApproved": true,
+      "imagePath": "tmp/pdfs/adaptive-manufacturing/page-69.png", "source": { "documentName": "迈向自适应制造白皮书.pdf", "pageNumber": 69 }, "imageType": "document",
+      "candidateNodes": [{ "id": "adaptive-manufacturing", "title": "自适应制造" }, { "id": "industrial-agents", "title": "制造业智能体" }, { "id": "digital-workforce", "title": "数字员工" }],
+      "gold": { "useful": false, "suggestedNodeIds": [], "relations": [], "ocrTerms": [] }
+    },
+
+    {
+      "id": "industrial-ai-p01-cover", "split": "calibration", "provenance": "user-authorized-real", "approval": "approved", "outboundApproved": true,
+      "imagePath": "tmp/pdfs/industrial-ai-guide/page-01.png", "source": { "documentName": "工业与AI融合应用指南-20260203.pdf", "pageNumber": 1 }, "imageType": "document",
+      "candidateNodes": [{ "id": "industrial-ai", "title": "工业与 AI 融合" }, { "id": "human-ai-collaboration", "title": "人机协同" }, { "id": "end-to-end-driving", "title": "端到端智能驾驶" }],
+      "gold": { "useful": false, "suggestedNodeIds": [], "relations": [], "ocrTerms": [] }
+    },
+    {
+      "id": "industrial-ai-p16-human-ai", "split": "calibration", "provenance": "user-authorized-real", "approval": "approved", "outboundApproved": true,
+      "imagePath": "tmp/pdfs/industrial-ai-guide/page-16.png", "source": { "documentName": "工业与AI融合应用指南-20260203.pdf", "pageNumber": 16 }, "imageType": "diagram",
+      "candidateNodes": [{ "id": "human-ai-collaboration", "title": "人机协同", "summary": "从计算机辅助设计到人类辅助设计" }, { "id": "industrial-ai", "title": "工业与 AI 融合" }, { "id": "embodied-intelligence", "title": "具身智能" }],
+      "gold": { "useful": true, "suggestedNodeIds": ["human-ai-collaboration", "industrial-ai"], "relations": [{ "source": "计算机辅助设计", "target": "人类辅助设计", "type": "演进为" }], "ocrTerms": ["CAD", "HAD", "AI推动人机关系变革"] }
+    },
+    {
+      "id": "industrial-ai-p25-section", "split": "calibration", "provenance": "user-authorized-real", "approval": "approved", "outboundApproved": true,
+      "imagePath": "tmp/pdfs/industrial-ai-guide/page-25.png", "source": { "documentName": "工业与AI融合应用指南-20260203.pdf", "pageNumber": 25 }, "imageType": "document",
+      "candidateNodes": [{ "id": "industrial-ai", "title": "工业与 AI 融合" }, { "id": "end-to-end-driving", "title": "端到端智能驾驶" }, { "id": "embodied-intelligence", "title": "具身智能" }],
+      "gold": { "useful": false, "suggestedNodeIds": [], "relations": [], "ocrTerms": [] }
+    },
+    {
+      "id": "industrial-ai-p29-end-to-end", "split": "calibration", "provenance": "user-authorized-real", "approval": "approved", "outboundApproved": true,
+      "imagePath": "tmp/pdfs/industrial-ai-guide/page-29.png", "source": { "documentName": "工业与AI融合应用指南-20260203.pdf", "pageNumber": 29 }, "imageType": "diagram",
+      "candidateNodes": [{ "id": "end-to-end-driving", "title": "端到端智能驾驶", "summary": "单一神经网络连接视觉输入与控制输出" }, { "id": "ads-architecture", "title": "ADS 智驾架构" }, { "id": "world-model-simulation", "title": "世界模型仿真" }],
+      "gold": { "useful": true, "suggestedNodeIds": ["end-to-end-driving"], "relations": [{ "source": "传感器", "target": "感知", "type": "输入", "typeAliases": ["提供输入"] }, { "source": "感知", "target": "决策规划", "type": "输入", "typeAliases": ["传递至", "驱动"] }, { "source": "决策规划", "target": "控制", "type": "驱动", "typeAliases": ["输入", "传递至"] }, { "source": "控制", "target": "执行器", "type": "驱动", "typeAliases": ["输入", "下发至"] }], "relationsExhaustive": true, "relationScope": { "description": "仅穷举图2-3中传感器至执行器的五阶段主流程，不含各列项目符号与正文。", "endpoints": [{ "name": "传感器" }, { "name": "感知" }, { "name": "决策规划" }, { "name": "控制" }, { "name": "执行器" }] }, "ocrTerms": ["端到端", "传感器", "决策规划", "执行器"] }
+    },
+    {
+      "id": "industrial-ai-p30-ads", "split": "calibration", "provenance": "user-authorized-real", "approval": "approved", "outboundApproved": true,
+      "imagePath": "tmp/pdfs/industrial-ai-guide/page-30.png", "source": { "documentName": "工业与AI融合应用指南-20260203.pdf", "pageNumber": 30 }, "imageType": "diagram",
+      "candidateNodes": [{ "id": "ads-architecture", "title": "ADS 智驾架构", "summary": "ADS 2.0 与 3.0 感知、规划和控制架构" }, { "id": "end-to-end-driving", "title": "端到端智能驾驶" }, { "id": "world-model-simulation", "title": "世界模型仿真" }],
+      "gold": { "useful": true, "suggestedNodeIds": ["ads-architecture", "end-to-end-driving"], "relations": [{ "source": "融合感知BEV网络", "target": "华为融合感知GOD网络", "type": "输入", "sourceAliases": ["融合感知BEV"], "targetAliases": ["融合感知GOD网络"] }, { "source": "华为融合感知GOD网络", "target": "道路拓扑推理网络", "type": "输入", "sourceAliases": ["融合感知GOD网络"] }, { "source": "道路拓扑推理网络", "target": "联合规划控制", "type": "输入", "typeAliases": ["驱动"] }, { "source": "多维立体感知", "target": "GOD网络", "type": "输入" }, { "source": "GOD网络", "target": "端到端仿生大脑", "type": "输入" }, { "source": "端到端仿生大脑", "target": "运动控制", "type": "驱动", "typeAliases": ["输入"] }, { "source": "运动控制", "target": "类人驾驶", "type": "实现", "typeAliases": ["驱动", "输出至"] }, { "source": "ADS 2.0", "target": "ADS 3.0", "type": "演进为" }], "relationsExhaustive": true, "relationScope": { "description": "穷举图2-4两行架构的主链和ADS 2.0到3.0的显式版本演进，不含网络内部时延细节。", "endpoints": [{ "name": "融合感知BEV网络", "aliases": ["融合感知BEV"] }, { "name": "华为融合感知GOD网络", "aliases": ["融合感知GOD网络"] }, { "name": "道路拓扑推理网络" }, { "name": "联合规划控制" }, { "name": "多维立体感知" }, { "name": "GOD网络" }, { "name": "端到端仿生大脑" }, { "name": "运动控制" }, { "name": "类人驾驶" }, { "name": "ADS 2.0" }, { "name": "ADS 3.0" }] }, "ocrTerms": ["ADS 2.0", "ADS 3.0", "PDP网络"] }
+    },
+    {
+      "id": "industrial-ai-p32-world-model", "split": "calibration", "provenance": "user-authorized-real", "approval": "approved", "outboundApproved": true,
+      "imagePath": "tmp/pdfs/industrial-ai-guide/page-32.png", "source": { "documentName": "工业与AI融合应用指南-20260203.pdf", "pageNumber": 32 }, "imageType": "diagram",
+      "candidateNodes": [{ "id": "world-model-simulation", "title": "世界模型仿真", "summary": "场景生成、驾驶行为模拟与实车部署" }, { "id": "end-to-end-driving", "title": "端到端智能驾驶" }, { "id": "autonomous-mining", "title": "无人驾驶矿卡" }],
+      "gold": { "useful": true, "suggestedNodeIds": ["world-model-simulation"], "relations": [{ "source": "数据输入", "target": "场景视频生成", "type": "驱动" }, { "source": "模拟结果", "target": "实车部署", "type": "用于" }], "ocrTerms": ["4D空间生成", "驾驶行为", "实车部署"] }
+    },
+    {
+      "id": "industrial-ai-p42-embodied-platform", "split": "calibration", "provenance": "user-authorized-real", "approval": "approved", "outboundApproved": true,
+      "imagePath": "tmp/pdfs/industrial-ai-guide/page-42.png", "source": { "documentName": "工业与AI融合应用指南-20260203.pdf", "pageNumber": 42 }, "imageType": "diagram",
+      "candidateNodes": [{ "id": "embodied-intelligence", "title": "具身智能", "summary": "规划、执行、世界模型和工具链协同" }, { "id": "lm-nav", "title": "LM-Nav 机器人导航" }, { "id": "industrial-ai", "title": "工业与 AI 融合" }],
+      "gold": { "useful": true, "suggestedNodeIds": ["embodied-intelligence"], "relations": [{ "source": "具身规划大模型", "target": "CloudRobo具身智能平台", "type": "组成", "typeAliases": ["属于"] }, { "source": "具身执行大模型", "target": "CloudRobo具身智能平台", "type": "组成", "typeAliases": ["属于"] }, { "source": "具身世界大模型", "target": "CloudRobo具身智能平台", "type": "组成", "typeAliases": ["属于"] }, { "source": "具身工具链", "target": "CloudRobo具身智能平台", "type": "组成", "typeAliases": ["属于"] }, { "source": "具身大模型", "target": "智能控制器", "type": "部署到", "sourceAliases": ["CloudRobo具身智能平台", "CloudRobo平台", "具身规划大模型"] }, { "source": "智能控制器", "target": "具身大模型", "type": "回流", "targetAliases": ["CloudRobo具身智能平台", "CloudRobo平台", "具身规划大模型"], "typeAliases": ["数据回流"] }], "relationsExhaustive": true, "relationScope": { "description": "穷举图2-11顶层平台组成，以及具身模型组与智能控制器之间标注为部署、回流的双向关系；不含机器人品类和底部职责说明。", "endpoints": [{ "name": "CloudRobo具身智能平台", "aliases": ["CloudRobo平台"] }, { "name": "具身规划大模型" }, { "name": "具身执行大模型" }, { "name": "具身世界大模型" }, { "name": "具身工具链" }, { "name": "具身大模型", "aliases": ["具身规划大模型"] }, { "name": "智能控制器" }] }, "ocrTerms": ["CloudRobo", "具身规划大模型", "端云协同"] }
+    },
+    {
+      "id": "industrial-ai-p43-lm-nav", "split": "calibration", "provenance": "user-authorized-real", "approval": "approved", "outboundApproved": true,
+      "imagePath": "tmp/pdfs/industrial-ai-guide/page-43.png", "source": { "documentName": "工业与AI融合应用指南-20260203.pdf", "pageNumber": 43 }, "imageType": "diagram",
+      "candidateNodes": [{ "id": "lm-nav", "title": "LM-Nav 机器人导航", "summary": "LLM、VLM 与 VNM 协同完成导航" }, { "id": "embodied-intelligence", "title": "具身智能" }, { "id": "world-model-simulation", "title": "世界模型仿真" }],
+      "gold": { "useful": true, "suggestedNodeIds": ["lm-nav", "embodied-intelligence"], "relations": [{ "source": "VNM", "target": "LLM", "type": "输入", "typeAliases": ["输入环境拓扑图", "传递环境拓扑图"] }, { "source": "LLM", "target": "VLM", "type": "输入", "typeAliases": ["输出地标文本", "传递地标", "协同"] }, { "source": "VLM", "target": "VNM", "type": "反馈", "typeAliases": ["输出图像地标", "传递图像地标"] }], "relationsExhaustive": true, "relationScope": { "description": "穷举图2-12中步骤1至4连接VNM、LLM、VLM三个模型框的方向边，不把框内说明文字另算关系。", "endpoints": [{ "name": "VNM", "aliases": ["视觉导航模型"] }, { "name": "LLM", "aliases": ["大语言模型"] }, { "name": "VLM", "aliases": ["视觉语言模型"] }] }, "ocrTerms": ["LLM", "VLM", "VNM", "环境拓扑图"] }
+    },
+    {
+      "id": "industrial-ai-p47-geneformer", "split": "calibration", "provenance": "user-authorized-real", "approval": "approved", "outboundApproved": true,
+      "imagePath": "tmp/pdfs/industrial-ai-guide/page-47.png", "source": { "documentName": "工业与AI融合应用指南-20260203.pdf", "pageNumber": 47 }, "imageType": "diagram",
+      "candidateNodes": [{ "id": "geneformer", "title": "Geneformer", "summary": "基因表达预训练与治疗靶点预测" }, { "id": "industrial-ai", "title": "工业与 AI 融合" }, { "id": "model-finetuning", "title": "模型微调" }],
+      "gold": { "useful": true, "suggestedNodeIds": ["geneformer", "model-finetuning"], "relations": [{ "source": "Genecorpus-30M数据集", "target": "Geneformer", "type": "预训练" }, { "source": "Geneformer", "target": "候选治疗靶点", "type": "预测" }], "ocrTerms": ["Geneformer", "Fine-tuning", "候选治疗靶点"] }
+    },
+    {
+      "id": "industrial-ai-p56-fwi", "split": "calibration", "provenance": "user-authorized-real", "approval": "approved", "outboundApproved": true,
+      "imagePath": "tmp/pdfs/industrial-ai-guide/page-56.png", "source": { "documentName": "工业与AI融合应用指南-20260203.pdf", "pageNumber": 56 }, "imageType": "chart",
+      "candidateNodes": [{ "id": "ai-fwi", "title": "AI 全波形反演", "summary": "AI 加速油气勘探全波形反演与成像" }, { "id": "rto-optimization", "title": "RTO 实时优化" }, { "id": "industrial-ai", "title": "工业与 AI 融合" }],
+      "gold": { "useful": true, "suggestedNodeIds": ["ai-fwi"], "relations": [{ "source": "AI技术", "target": "全波形反演", "type": "加速" }], "ocrTerms": ["全波形反演", "30Hz", "反演成像"] }
+    },
+    {
+      "id": "industrial-ai-p57-rto", "split": "calibration", "provenance": "user-authorized-real", "approval": "approved", "outboundApproved": true,
+      "imagePath": "tmp/pdfs/industrial-ai-guide/page-57.png", "source": { "documentName": "工业与AI融合应用指南-20260203.pdf", "pageNumber": 57 }, "imageType": "diagram",
+      "candidateNodes": [{ "id": "rto-optimization", "title": "RTO 实时优化", "summary": "AI 模型与机理模型协同调优煤气化参数" }, { "id": "ai-fwi", "title": "AI 全波形反演" }, { "id": "digital-twin", "title": "工业数字孪生" }],
+      "gold": { "useful": true, "suggestedNodeIds": ["rto-optimization", "digital-twin"], "relations": [{ "source": "AI模型", "target": "煤气化RTO", "type": "优化" }, { "source": "机理模型", "target": "煤气化RTO", "type": "优化" }], "ocrTerms": ["AI模型", "机理模型", "RTO"] }
+    },
+    {
+      "id": "industrial-ai-p63-density-control", "split": "calibration", "provenance": "user-authorized-real", "approval": "approved", "outboundApproved": true,
+      "imagePath": "tmp/pdfs/industrial-ai-guide/page-63.png", "source": { "documentName": "工业与AI融合应用指南-20260203.pdf", "pageNumber": 63 }, "imageType": "diagram",
+      "candidateNodes": [{ "id": "coal-density-control", "title": "重介选煤密度控制", "summary": "数据采集、边学边用和自动参数下发" }, { "id": "rto-optimization", "title": "RTO 实时优化" }, { "id": "industrial-ai", "title": "工业与 AI 融合" }],
+      "gold": { "useful": true, "suggestedNodeIds": ["coal-density-control"], "relations": [{ "source": "数据采集", "target": "样本集构建", "type": "提供数据", "typeAliases": ["输入"] }, { "source": "样本集构建", "target": "模型训练/更新", "type": "提供样本", "targetAliases": ["模型训练", "模型训练/边学边用"], "typeAliases": ["输入"] }, { "source": "模型训练/更新", "target": "重介分选密度智能预测系统", "type": "部署到", "sourceAliases": ["模型训练", "模型训练/边学边用"], "targetAliases": ["智能预测系统"] }, { "source": "数据采集", "target": "重介分选密度智能预测系统", "type": "提供推理数据", "targetAliases": ["智能预测系统"], "typeAliases": ["输入"] }, { "source": "重介分选密度智能预测系统", "target": "生产自动化控制", "type": "下发最优参数", "sourceAliases": ["智能预测系统"], "typeAliases": ["下发", "下发参数"] }], "relationsExhaustive": true, "relationScope": { "description": "穷举图2-25从数据采集、样本构建、模型训练到预测系统和自动控制的主流程，不含底部各传感器字段，也不把版式闭环当作反馈边。", "endpoints": [{ "name": "数据采集" }, { "name": "样本集构建" }, { "name": "模型训练/更新", "aliases": ["模型训练", "模型训练/边学边用"] }, { "name": "重介分选密度智能预测系统", "aliases": ["智能预测系统"] }, { "name": "生产自动化控制" }] }, "ocrTerms": ["重介分选密度", "模型训练", "生产自动化控制"] }
+    },
+    {
+      "id": "industrial-ai-p71-model-selection", "split": "calibration", "provenance": "user-authorized-real", "approval": "approved", "outboundApproved": true,
+      "imagePath": "tmp/pdfs/industrial-ai-guide/page-71.png", "source": { "documentName": "工业与AI融合应用指南-20260203.pdf", "pageNumber": 71 }, "imageType": "diagram",
+      "candidateNodes": [{ "id": "model-selection", "title": "大模型选型", "summary": "能力评测、硬件适配、加速优化和治理" }, { "id": "mrc-corpus", "title": "MRC 语料工程" }, { "id": "industrial-ai", "title": "工业与 AI 融合" }],
+      "gold": { "useful": true, "suggestedNodeIds": ["model-selection"], "relations": [], "ocrTerms": ["模型评测与选型", "模型量化", "模型治理"] }
+    },
+    {
+      "id": "industrial-ai-p82-oict", "split": "calibration", "provenance": "user-authorized-real", "approval": "approved", "outboundApproved": true,
+      "imagePath": "tmp/pdfs/industrial-ai-guide/page-82.png", "source": { "documentName": "工业与AI融合应用指南-20260203.pdf", "pageNumber": 82 }, "imageType": "diagram",
+      "candidateNodes": [{ "id": "oict-architecture", "title": "OICT 工控架构", "summary": "从 ISA-95 到云边端网协同与开放自动化" }, { "id": "industrial-ai", "title": "工业与 AI 融合" }, { "id": "digital-twin", "title": "工业数字孪生" }],
+      "gold": { "useful": true, "suggestedNodeIds": ["oict-architecture"], "relations": [{ "source": "ISA-95金字塔架构", "target": "云边端网协同架构", "type": "演进为", "sourceAliases": ["ISA-95 金字塔架构"] }, { "source": "L3-L4", "target": "ERP", "type": "对应", "typeAliases": ["包含"] }, { "source": "L2", "target": "MES/SCADA", "type": "对应", "typeAliases": ["包含"] }, { "source": "L1", "target": "Control/PLC", "type": "对应", "typeAliases": ["包含"] }, { "source": "L0", "target": "Field", "type": "对应", "typeAliases": ["包含"] }], "relationsExhaustive": true, "relationScope": { "description": "穷举图4-2的架构演进与ISA-95金字塔四层到右侧系统标签的对应关系；不含云边端侧说明文字中的弱关联。", "endpoints": [{ "name": "ISA-95金字塔架构", "aliases": ["ISA-95 金字塔架构"] }, { "name": "云边端网协同架构" }, { "name": "L3-L4" }, { "name": "ERP" }, { "name": "L2" }, { "name": "MES/SCADA" }, { "name": "L1" }, { "name": "Control/PLC" }, { "name": "L0" }, { "name": "Field" }] }, "ocrTerms": ["ISA-95", "云边端网协同架构", "PLC"] }
+    },
+    {
+      "id": "industrial-ai-p90-credits", "split": "calibration", "provenance": "user-authorized-real", "approval": "approved", "outboundApproved": true,
+      "imagePath": "tmp/pdfs/industrial-ai-guide/page-90.png", "source": { "documentName": "工业与AI融合应用指南-20260203.pdf", "pageNumber": 90 }, "imageType": "document",
+      "candidateNodes": [{ "id": "industrial-ai", "title": "工业与 AI 融合" }, { "id": "model-selection", "title": "大模型选型" }, { "id": "oict-architecture", "title": "OICT 工控架构" }],
+      "gold": { "useful": false, "suggestedNodeIds": [], "relations": [], "ocrTerms": [] }
+    }
+  ]
+}

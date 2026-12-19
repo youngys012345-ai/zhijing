@@ -1,0 +1,49 @@
+name: Feature request
+description: Propose a focused improvement to Zhijing
+title: "[Feature]: "
+labels:
+  - enhancement
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: User problem
+      description: Describe the user need before describing a solution.
+    validations:
+      required: true
+  - type: textarea
+    id: workflow
+    attributes:
+      label: Proposed workflow
+      description: How should the user experience change?
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: What workarounds or alternative designs did you consider?
+  - type: dropdown
+    id: area
+    attributes:
+      label: Product area
+      options:
+        - Conversation digestion
+        - Knowledge graph
+        - Knowledge cards and provenance
+        - Documents and OCR
+        - Knowledge-grounded Q&A
+        - Sharing and import
+        - Deployment and operations
+        - Other
+    validations:
+      required: true
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Submission checks
+      options:
+        - label: I searched existing issues and discussions for similar proposals.
+          required: true
+        - label: This request does not contain private conversations, documents, or credentials.
+          required: true

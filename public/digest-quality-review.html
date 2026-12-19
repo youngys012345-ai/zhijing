@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>知径 · 对话消化质量人工审核</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f6f7fb;
+      --surface: #ffffff;
+      --surface-soft: #f1f4f8;
+      --text: #172033;
+      --muted: #657189;
+      --line: #dfe4ec;
+      --brand: #3559e8;
+      --brand-soft: #edf1ff;
+      --ok: #277552;
+      --ok-soft: #eaf6ef;
+      --warn: #956219;
+      --warn-soft: #fff5df;
+      --danger: #aa3d48;
+      --danger-soft: #fff0f1;
+      font-family: Inter, "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); }
+    button, input, textarea { font: inherit; }
+    button { cursor: pointer; }
+    button:disabled { cursor: not-allowed; opacity: .48; }
+    .page { width: min(1180px, calc(100% - 32px)); margin: 0 auto; padding: 34px 0 64px; }
+    .eyebrow { color: var(--brand); font-size: 13px; font-weight: 700; letter-spacing: .08em; }
+    h1 { margin: 8px 0 10px; font-size: clamp(26px, 4vw, 38px); line-height: 1.2; letter-spacing: -.02em; }
+    .intro { max-width: 820px; margin: 0; color: var(--muted); line-height: 1.7; }
+    .top-grid { display: grid; grid-template-columns: minmax(260px, 1.4fr) repeat(4, minmax(100px, .6fr)); gap: 12px; margin-top: 24px; }
+    .panel, .stat, details { border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
+    .panel { padding: 16px; }
+    .panel-label { display: block; margin-bottom: 8px; color: var(--muted); font-size: 12px; font-weight: 700; }
+    .field { width: 100%; min-height: 40px; border: 1px solid var(--line); border-radius: 9px; padding: 9px 11px; background: var(--surface); color: var(--text); outline: none; }
+    .field:focus { border-color: var(--brand); box-shadow: 0 0 0 3px var(--brand-soft); }
+    .stat { min-height: 92px; padding: 16px; display: flex; flex-direction: column; justify-content: center; }
+    .stat strong { font-size: 27px; line-height: 1; }
+    .stat span { margin-top: 8px; color: var(--muted); font-size: 12px; }
+    .notice { margin-top: 14px; padding: 14px 16px; border: 1px solid #ecd4a6; border-radius: 12px; background: var(--warn-soft); color: #704a13; line-height: 1.65; }
+    .toolbar { position: sticky; top: 0; z-index: 10; margin: 20px 0 14px; padding: 12px; border: 1px solid var(--line); border-radius: 14px; background: color-mix(in srgb, var(--surface) 94%, transparent); backdrop-filter: blur(12px); display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .chip { border: 1px solid var(--line); border-radius: 999px; padding: 7px 11px; background: var(--surface); color: var(--muted); font-size: 12px; }
+    .chip.active { border-color: var(--brand); background: var(--brand-soft); color: var(--brand); font-weight: 700; }
+    .search { min-width: 220px; flex: 1 1 230px; margin-left: auto; }
+    .list { display: grid; gap: 12px; }
+    details { overflow: clip; }
+    summary { min-height: 58px; padding: 14px 16px; display: flex; gap: 12px; align-items: center; list-style: none; cursor: pointer; }
+    summary::-webkit-details-marker { display: none; }
+    summary::before { content: "›"; color: var(--muted); font-size: 22px; transform: rotate(0deg); transition: transform .16s ease; }
+    details[open] summary::before { transform: rotate(90deg); }
+    .case-title { font-weight: 750; }
+    .spacer { flex: 1; }
+    .badge { border-radius: 999px; padding: 5px 9px; background: var(--surface-soft); color: var(--muted); font-size: 11px; white-space: nowrap; }
+    .badge.miss { background: var(--danger-soft); color: var(--danger); }
+    .badge.approved { background: var(--ok-soft); color: var(--ok); }
+    .badge.revise { background: var(--danger-soft); color: var(--danger); }
+    .badge.deferred { background: var(--warn-soft); color: var(--warn); }
+    .body { border-top: 1px solid var(--line); padding: 18px; }
+    .annotation { margin: 0 0 16px; font-weight: 650; line-height: 1.6; }
+    .columns { display: grid; grid-template-columns: 1.2fr .8fr; gap: 18px; }
+    .section-title { margin: 0 0 7px; color: var(--muted); font-size: 12px; font-weight: 750; }
+    .source { white-space: pre-wrap; padding: 13px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-soft); font-size: 13px; line-height: 1.65; }
+    .existing { margin: 9px 0 0; color: var(--muted); font-size: 12px; line-height: 1.6; }
+    ul { margin: 0; padding-left: 20px; }
+    li { margin: 5px 0; font-size: 13px; line-height: 1.55; }
+    .result { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line); }
+    .review { display: grid; grid-template-columns: minmax(280px, 1fr) auto; gap: 12px; align-items: end; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); }
+    textarea.field { min-height: 72px; resize: vertical; }
+    .actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .btn { min-height: 36px; border: 1px solid var(--line); border-radius: 9px; padding: 7px 12px; background: var(--surface); color: var(--text); font-weight: 650; }
+    .btn:hover:not(:disabled) { border-color: #9da8ba; }
+    .btn.primary, .btn.selected { border-color: var(--brand); background: var(--brand); color: #fff; }
+    .btn.ghost { border-color: transparent; background: transparent; color: var(--muted); }
+    .submit { margin-top: 22px; padding-top: 20px; border-top: 1px solid var(--line); display: flex; gap: 14px; align-items: center; }
+    .submit h2 { margin: 0 0 5px; font-size: 20px; }
+    .submit p { margin: 0; color: var(--muted); font-size: 13px; }
+    .submit-actions { margin-left: auto; display: flex; gap: 8px; }
+    .loading { padding: 48px 0; color: var(--muted); text-align: center; }
+    .hidden { display: none !important; }
+    @media (max-width: 860px) {
+      .top-grid { grid-template-columns: repeat(2, 1fr); }
+      .top-grid .panel { grid-column: 1 / -1; }
+      .columns, .review { grid-template-columns: 1fr; }
+      .submit { align-items: flex-start; flex-direction: column; }
+      .submit-actions { margin-left: 0; }
+    }
+    @media (max-width: 540px) {
+      .page { width: min(100% - 20px, 1180px); padding-top: 22px; }
+      .top-grid { grid-template-columns: 1fr 1fr; }
+      .toolbar { top: 6px; }
+      summary { align-items: flex-start; }
+      .badge.model { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <div class="eyebrow">R1 HUMAN SIGN-OFF</div>
+    <h1>对话消化质量人工审核</h1>
+    <p class="intro">逐条核对原始来源、期望操作、禁止操作和当前 DeepSeek 结果。审核进度自动保存在本浏览器；完成后复制或下载 JSON，发回当前开发对话。</p>
+
+    <section class="top-grid" aria-label="审核摘要">
+      <div class="panel">
+        <label class="panel-label" for="reviewer">审核人</label>
+        <input id="reviewer" class="field" placeholder="填写姓名或称呼后即可提交结论" autocomplete="name" />
+      </div>
+      <div class="stat"><strong id="total">19</strong><span>全部样本</span></div>
+      <div class="stat"><strong id="approved">0</strong><span>已通过</span></div>
+      <div class="stat"><strong id="revise">0</strong><span>需修改</span></div>
+      <div class="stat"><strong id="pending">19</strong><span>待审核</span></div>
+    </section>
+
+    <div class="notice"><strong>当前自动评测：</strong>19 条中 18 条符合预期。q13 层级移动与 q18 独立核心主分支已经修复；本轮 q16 的非字面语义父子归纳出现一次漏召回。自动评测只用于定位模型波动，人工标注基线保持不变。</div>
+
+    <nav class="toolbar" aria-label="审核筛选">
+      <button class="chip active" data-filter="all">全部 19</button>
+      <button class="chip" data-filter="pending">待审核 19</button>
+      <button class="chip" data-filter="approved">通过 0</button>
+      <button class="chip" data-filter="revise">需修改 0</button>
+      <button class="chip" data-filter="deferred">暂缓 0</button>
+      <button class="chip" data-filter="model-miss">模型漏召回 1</button>
+      <input id="search" class="field search" type="search" placeholder="搜索类别、原文或操作" />
+    </nav>
+
+    <section id="case-list" class="list"><div class="loading">正在加载质量集…</div></section>
+
+    <section class="submit">
+      <div><h2>提交审核结果</h2><p id="submit-hint">仍有 19 条待审核，也可以先导出阶段性结果。</p></div>
+      <div class="submit-actions">
+        <button id="download" class="btn" disabled>下载 JSON</button>
+        <button id="copy" class="btn primary" disabled>复制审核结果</button>
+      </div>
+    </section>
+  </main>
+
+  <script type="module">
+    const STORAGE_KEY = "zhijing-digest-r1-human-review-v1";
+    const misses = new Set(["q16-semantic-hierarchy-without-literal-phrase"]);
+    const operationNames = {
+      create_node: "新增节点", update_document: "更新知识卡片", delete_node: "删除节点",
+      remove_relation: "移除关系", merge_node: "合并节点", move_node: "移动节点", add_relation: "新增关联"
+    };
+    const verdictNames = { pending: "待审核", approved: "通过", revise: "需修改", deferred: "暂缓" };
+    let filter = "all";
+    let query = "";
+    let cases = [];
+    let predictions = {};
+    let state = loadState();
+
+    function loadState() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || { reviewer: "", reviews: {} }; }
+      catch { return { reviewer: "", reviews: {} }; }
+    }
+    function saveState() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+    function reviewFor(id) {
+      const item = cases.find(row => row.id === id);
+      const lockedReview = item?.reviewStatus === "human-reviewed"
+        ? { verdict: "approved", note: `质量集已签核${item.reviewedBy?.length ? `（${item.reviewedBy.join("、")}）` : ""}` }
+        : { verdict: "pending", note: "" };
+      return state.reviews[id] || lockedReview;
+    }
+    function esc(value = "") { return String(value).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+    function operationText(op, item) {
+      const names = Object.fromEntries((item?.existingKnowledge || []).map(node => [node.id, node.title]));
+      const name = value => names[value] || value;
+      const label = operationNames[op.operation] || op.operation;
+      if (op.operation === "create_node") return `${label}：${op.nodeTitle}${op.parentNodeId ? `（父节点 ${name(op.parentNodeId)}）` : op.parentNodeTitle ? `（父节点 ${op.parentNodeTitle}）` : ""}`;
+      if (op.operation === "update_document") return `${label}：${op.nodeTitle || name(op.targetNodeId)}`;
+      if (op.operation === "move_node") return `${label}：${name(op.targetNodeId)} → ${name(op.parentNodeId)}${op.relationType ? `（${op.relationType}）` : ""}`;
+      if (op.operation === "add_relation" || op.operation === "remove_relation") return `${label}：${name(op.targetNodeId)} → ${name(op.relatedNodeId)}${op.relationType ? `（${op.relationType}）` : ""}`;
+      if (op.operation === "merge_node") return `${label}：${name(op.targetNodeId)} → ${name(op.mergeIntoNodeId)}`;
+      return `${label}${op.targetNodeId ? `：${name(op.targetNodeId)}` : ""}`;
+    }
+    function sourceText(item) {
+      const conversation = (item.conversations || []).flatMap(c => c.messages || []).map(m => `${m.role === "user" ? "用户" : "助手"}：${m.text}`);
+      const documents = (item.sourceDocuments || []).map(d => `文档「${d.name}」：${d.content}`);
+      return [...conversation, ...documents].join("\n");
+    }
+    function existingText(item) {
+      return (item.existingKnowledge || []).map(n => `${n.title}${n.primaryParentId ? `（父节点 ${n.primaryParentId}）` : ""}`).join("；");
+    }
+    function actualText(item) {
+      const rows = predictions[item.id] || [];
+      return rows.length ? rows.map(r => r.title || operationText(r)) : ["未生成操作"];
+    }
+    function list(items, empty) {
+      return items.length ? `<ul>${items.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : `<div class="existing">${esc(empty)}</div>`;
+    }
+    function counts() {
+      const result = { pending: 0, approved: 0, revise: 0, deferred: 0 };
+      cases.forEach(item => result[reviewFor(item.id).verdict]++);
+      return result;
+    }
+    function card(item) {
+      const review = reviewFor(item.id);
+      const shortId = item.id.slice(0, 3).toUpperCase();
+      const expected = (item.goldOperations || []).map(op => operationText(op, item));
+      const forbidden = (item.forbiddenOperations || []).map(op => operationText(op, item));
+      const actual = actualText(item);
+      const hasPrediction = Object.hasOwn(predictions, item.id);
+      const isMiss = misses.has(item.id);
+      const searchable = `${item.id} ${item.category} ${item.annotationNote} ${sourceText(item)} ${expected.join(" ")} ${actual.join(" ")}`.toLowerCase();
+      const visible = (filter === "all" || filter === review.verdict || (filter === "model-miss" && isMiss)) && searchable.includes(query.toLowerCase());
+      return `<details data-id="${esc(item.id)}" data-search="${esc(searchable)}" class="${visible ? "" : "hidden"}" ${isMiss ? "open" : ""}>
+        <summary><span class="case-title">${shortId} · ${esc(item.category)}</span><span class="spacer"></span><span class="badge model ${isMiss ? "miss" : ""}">${!hasPrediction ? "尚未运行" : isMiss ? "模型漏召回" : "结果一致"}</span><span class="badge ${review.verdict}">${verdictNames[review.verdict]}</span></summary>
+        <div class="body">
+          <p class="annotation">${esc(item.annotationNote)}</p>
+          <div class="columns">
+            <div><div class="section-title">原始来源</div><div class="source">${esc(sourceText(item))}</div>${existingText(item) ? `<p class="existing"><strong>已有图谱：</strong>${esc(existingText(item))}</p>` : ""}</div>
+            <div><div class="section-title">人工标注的期望操作</div>${list(expected, "不生成任何操作")}<div class="section-title" style="margin-top:14px">禁止操作</div>${list(forbidden, "无额外禁止项")}</div>
+          </div>
+          <div class="result"><div class="section-title">当前 DeepSeek 结果</div>${list(actual, "未生成操作")}</div>
+          <div class="review">
+            <textarea class="field note" rows="2" placeholder="可选：记录判断依据或需要怎样修改">${esc(review.note)}</textarea>
+            <div class="actions">
+              <button class="btn verdict ${review.verdict === "approved" ? "selected" : ""}" data-verdict="approved">通过</button>
+              <button class="btn verdict ${review.verdict === "revise" ? "selected" : ""}" data-verdict="revise">需修改</button>
+              <button class="btn verdict ${review.verdict === "deferred" ? "selected" : ""}" data-verdict="deferred">暂缓</button>
+              ${review.verdict !== "pending" ? `<button class="btn ghost verdict" data-verdict="pending">撤销结论</button>` : ""}
+            </div>
+          </div>
+        </div>
+      </details>`;
+    }
+    function render() {
+      document.querySelector("#case-list").innerHTML = cases.map(card).join("");
+      const c = counts();
+      document.querySelector("#approved").textContent = c.approved;
+      document.querySelector("#revise").textContent = c.revise;
+      document.querySelector("#pending").textContent = c.pending;
+      document.querySelector("#submit-hint").textContent = c.pending ? `仍有 ${c.pending} 条待审核，也可以先导出阶段性结果。` : "全部样本已有结论，可以导出并发回当前开发对话。";
+      document.querySelectorAll(".chip").forEach(button => {
+        const value = button.dataset.filter;
+        button.classList.toggle("active", value === filter);
+        if (["pending", "approved", "revise", "deferred"].includes(value)) button.textContent = `${verdictNames[value]} ${c[value]}`;
+      });
+      const enabled = Boolean(state.reviewer.trim());
+      document.querySelectorAll(".verdict").forEach(button => button.disabled = !enabled);
+      document.querySelector("#copy").disabled = !enabled;
+      document.querySelector("#download").disabled = !enabled;
+    }
+    function payload() {
+      return { dataset: "知径对话消化质量集 v1", reviewer: state.reviewer.trim(), reviewedAt: new Date().toISOString(), summary: counts(), decisions: cases.map(item => ({ id: item.id, ...reviewFor(item.id) })) };
+    }
+    document.querySelector("#reviewer").value = state.reviewer;
+    document.querySelector("#reviewer").addEventListener("input", event => { state.reviewer = event.target.value; saveState(); render(); });
+    document.querySelector("#search").addEventListener("input", event => { query = event.target.value.trim(); render(); });
+    document.querySelector(".toolbar").addEventListener("click", event => { const button = event.target.closest("[data-filter]"); if (!button) return; filter = button.dataset.filter; render(); });
+    document.querySelector("#case-list").addEventListener("input", event => { if (!event.target.classList.contains("note")) return; const id = event.target.closest("details").dataset.id; state.reviews[id] = { ...reviewFor(id), note: event.target.value }; saveState(); });
+    document.querySelector("#case-list").addEventListener("click", event => { const button = event.target.closest("[data-verdict]"); if (!button) return; const id = button.closest("details").dataset.id; state.reviews[id] = { ...reviewFor(id), verdict: button.dataset.verdict }; saveState(); render(); });
+    document.querySelector("#copy").addEventListener("click", async event => { await navigator.clipboard.writeText(JSON.stringify(payload(), null, 2)); const button = event.currentTarget; const old = button.textContent; button.textContent = "已复制"; setTimeout(() => button.textContent = old, 1600); });
+    document.querySelector("#download").addEventListener("click", () => { const blob = new Blob([JSON.stringify(payload(), null, 2)], { type: "application/json" }); const link = document.createElement("a"); link.href = URL.createObjectURL(blob); link.download = "digest-quality-human-review.json"; link.click(); setTimeout(() => URL.revokeObjectURL(link.href), 500); });
+
+    try {
+      const [goldResponse, predictionResponse] = await Promise.all([fetch("/digest-quality-gold.json"), fetch("/digest-quality-deepseek-r1-release.json")]);
+      if (!goldResponse.ok || !predictionResponse.ok) throw new Error("质量集数据加载失败");
+      const gold = await goldResponse.json();
+      predictions = await predictionResponse.json();
+      cases = gold.cases;
+      document.querySelector("#total").textContent = cases.length;
+      render();
+    } catch (error) {
+      document.querySelector("#case-list").innerHTML = `<div class="notice"><strong>看板数据加载失败：</strong>${esc(error.message)}。请确认本地服务已启动并刷新页面。</div>`;
+    }
+  </script>
+</body>
+</html>

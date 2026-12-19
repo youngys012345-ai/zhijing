@@ -1,23 +1,31 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
-
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
 
 export const metadata: Metadata = {
   title: "知径 · AI 学习工作台",
   description: "把碎片化 AI 对话沉淀为持续生长的知识地图。",
   icons: {
-    icon: "/favicon.svg",
-    shortcut: "/favicon.svg",
+    icon: [
+      { url: "/brand/zhijing-mark-editable.svg?v=20260921-2", type: "image/svg+xml" },
+      { url: "/brand/zhijing-app-icon-64.png", sizes: "64x64", type: "image/png" },
+      { url: "/brand/zhijing-app-icon-512.png", sizes: "512x512", type: "image/png" },
+    ],
+    shortcut: "/brand/zhijing-mark-editable.svg?v=20260921-2",
+    apple: "/zhijing-logo-180.png",
+  },
+  openGraph: {
+    title: "知径 · AI 学习工作台",
+    description: "把碎片化 AI 对话沉淀为持续生长的知识地图。",
+    siteName: "知径",
+    locale: "zh_CN",
+    type: "website",
+    images: [{ url: "/brand/zhijing-social-card.png", width: 1200, height: 630, alt: "知径" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "知径 · AI 学习工作台",
+    description: "把碎片化 AI 对话沉淀为持续生长的知识地图。",
+    images: ["/brand/zhijing-social-card.png"],
   },
 };
 
@@ -28,11 +36,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="zh-CN">
-      <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
-      >
-        {children}
-      </body>
+      <body>{children}</body>
     </html>
   );
 }

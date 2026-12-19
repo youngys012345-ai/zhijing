@@ -1,0 +1,29 @@
+{
+  "jobId": "digest-skill-example-001",
+  "providerId": "deepseek",
+  "modelId": "deepseek-flash",
+  "conversations": [
+    {
+      "id": "public-rag-conversation",
+      "title": "检索增强生成",
+      "messages": [
+        {
+          "id": "message-1",
+          "role": "user",
+          "text": "什么是检索增强生成？"
+        },
+        {
+          "id": "message-2",
+          "role": "assistant",
+          "text": "检索增强生成（RAG）会先从外部知识库检索相关证据，再让生成模型依据证据回答问题。"
+        }
+      ]
+    }
+  ],
+  "sourceDocuments": [],
+  "knowledge": {
+    "nodes": [],
+    "documents": {},
+    "aliases": {}
+  }
+}

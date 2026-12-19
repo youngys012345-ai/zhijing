@@ -1,0 +1,11 @@
+# The credentials JSON is created by `cloudflared tunnel create zhijing-demo`.
+tunnel: replace-with-tunnel-uuid
+credentials-file: /etc/cloudflared/replace-with-tunnel-uuid.json
+
+ingress:
+  - hostname: demo.example.com
+    service: http://127.0.0.1:3000
+    originRequest:
+      connectTimeout: 10s
+      noHappyEyeballs: false
+  - service: http_status:404

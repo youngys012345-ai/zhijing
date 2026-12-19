@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "title": "视觉知识质量契约样本（不作为真实模型质量结论）",
+  "cases": [
+    {
+      "id": "diagram-contract-1",
+      "split": "development",
+      "provenance": "synthetic-contract",
+      "approval": "pending",
+      "outboundApproved": false,
+      "imagePath": "fixtures/to-be-supplied/diagram-contract-1.png",
+      "source": { "documentName": "contract.pdf", "pageNumber": 1 },
+      "imageType": "diagram",
+      "candidateNodes": [{ "id": "kv-cache", "title": "KV Cache 优化" }],
+      "gold": {
+        "useful": true,
+        "suggestedNodeIds": ["kv-cache"],
+        "relations": [],
+        "relationsExhaustive": true,
+        "relationScope": {
+          "description": "契约样本中逻辑块到物理块的映射区域。",
+          "endpoints": [{ "name": "逻辑块" }, { "name": "物理块" }]
+        },
+        "ocrTerms": []
+      }
+    }
+  ]
+}

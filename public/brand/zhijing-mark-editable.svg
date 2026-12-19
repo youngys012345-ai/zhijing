@@ -1,0 +1,36 @@
+<svg viewBox="0 0 128 128" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="知径">
+  <defs>
+    <linearGradient id="leftArc" x1="32" y1="35" x2="32" y2="112" gradientUnits="userSpaceOnUse">
+      <stop stop-color="var(--zhijing-left-arc-start, #18b9c1)"/>
+      <stop offset="1" stop-color="var(--zhijing-left-arc-end, #075a9b)"/>
+    </linearGradient>
+    <linearGradient id="rightArc" x1="96" y1="35" x2="96" y2="112" gradientUnits="userSpaceOnUse">
+      <stop stop-color="var(--zhijing-right-arc-start, #18b9c1)"/>
+      <stop offset="1" stop-color="var(--zhijing-right-arc-end, #075a9b)"/>
+    </linearGradient>
+    <linearGradient id="star" x1="54" y1="36" x2="72" y2="16" gradientUnits="userSpaceOnUse">
+      <stop stop-color="var(--zhijing-star-start, #f39b0b)"/>
+      <stop offset="1" stop-color="var(--zhijing-star-end, #ffd766)"/>
+    </linearGradient>
+  </defs>
+  <g data-logo-part="outer-arcs">
+    <path d="M47 35C29 42 18 60 21 82C23 99 35 109 52 111" stroke="var(--zhijing-arc-outline, #063f6c)" stroke-width="8.5" stroke-linecap="round"/>
+    <path d="M81 35C99 42 110 60 107 82C105 99 93 109 76 111" stroke="var(--zhijing-arc-outline, #063f6c)" stroke-width="8.5" stroke-linecap="round"/>
+    <path data-logo-part="left-arc" d="M47 35C29 42 18 60 21 82C23 99 35 109 52 111" stroke="url(#leftArc)" stroke-width="7" stroke-linecap="round"/>
+    <path data-logo-part="right-arc" d="M81 35C99 42 110 60 107 82C105 99 93 109 76 111" stroke="url(#rightArc)" stroke-width="7" stroke-linecap="round"/>
+  </g>
+  <path data-logo-part="star" d="M64 10L67.6 25.1L79 30L67.6 34.9L64 42L60.4 34.9L49 30L60.4 25.1L64 10Z" fill="url(#star)" stroke="var(--zhijing-star-outline, #f5a20d)" stroke-width=".8" stroke-linejoin="round"/>
+  <g aria-hidden="true" stroke="var(--zhijing-connector-outline, #163f60)" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M64 58V99"/><path d="M59.5 58.5L42 74"/><path d="M68.5 58.5L86 74"/>
+    <path d="M38.5 83C40.5 93 46 99 55 103"/><path d="M89.5 83C87.5 93 82 99 73 103"/>
+  </g>
+  <g data-logo-part="connections" stroke="var(--zhijing-connector, #fff8e9)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M64 58V99"/><path d="M59.5 58.5L42 74"/><path d="M68.5 58.5L86 74"/>
+    <path d="M38.5 83C40.5 93 46 99 55 103"/><path d="M89.5 83C87.5 93 82 99 73 103"/>
+  </g>
+  <circle data-logo-part="node-top" cx="64" cy="53" r="6.4" fill="var(--zhijing-node-top, #fff8e9)" stroke="var(--zhijing-node-outline, #163f60)" stroke-width="1.2"/>
+  <circle data-logo-part="node-center" cx="64" cy="78" r="6.7" fill="var(--zhijing-node-center, #fff8e9)" stroke="var(--zhijing-node-outline, #163f60)" stroke-width="1.2"/>
+  <circle data-logo-part="node-bottom" cx="64" cy="104" r="7" fill="var(--zhijing-node-bottom, #fff8e9)" stroke="var(--zhijing-node-outline, #163f60)" stroke-width="1.2"/>
+  <circle data-logo-part="node-left" cx="38" cy="78" r="6.1" fill="var(--zhijing-node-left, #159caf)" stroke="var(--zhijing-node-outline, #163f60)" stroke-width="1.4"/>
+  <circle data-logo-part="node-right" cx="90" cy="78" r="6.1" fill="var(--zhijing-node-right, #f2a31a)" stroke="var(--zhijing-node-outline, #163f60)" stroke-width="1.4"/>
+</svg>

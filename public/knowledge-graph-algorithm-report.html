@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>知径知识消化算法：图谱约束的增量融合</title>
+  <style>
+    :root{--bg:#f5f7fb;--paper:#fff;--ink:#17243c;--muted:#627087;--line:#dce4ef;--blue:#2867ad;--blue-soft:#eaf3fb;--teal:#147d83;--teal-soft:#e7f5f4;--amber:#b87316;--amber-soft:#fff4df;--red:#a94747;--red-soft:#fff0f0;--green:#2f7756;--green-soft:#eaf6ef;--nav:276px}
+    *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.72 Inter,"Noto Sans SC","Microsoft YaHei",system-ui,sans-serif}a{color:var(--blue);text-decoration:none}a:hover{text-decoration:underline}code,pre{font-family:"SFMono-Regular",Consolas,monospace}.layout{display:grid;grid-template-columns:var(--nav) minmax(0,1fr);min-height:100vh}.sidebar{position:sticky;top:0;height:100vh;padding:28px 22px;border-right:1px solid var(--line);background:#f9fbfe;overflow:auto}.brand{font-size:12px;letter-spacing:.16em;color:var(--blue);font-weight:800}.sidebar h1{font-size:19px;line-height:1.35;margin:12px 0 20px}.sidebar nav{display:grid;gap:4px}.sidebar nav a{padding:7px 10px;border-radius:8px;color:var(--muted);font-size:13px}.sidebar nav a:hover,.sidebar nav a.active{background:var(--blue-soft);color:var(--blue);text-decoration:none}.side-note{margin-top:24px;padding-top:16px;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}main{min-width:0;padding:46px clamp(24px,5vw,76px) 90px}.content{max-width:1160px;margin:auto}.hero{padding-bottom:34px;border-bottom:1px solid var(--line)}.eyebrow{font-size:12px;letter-spacing:.13em;font-weight:800;color:var(--blue)}h1{font-size:clamp(32px,5vw,58px);line-height:1.12;letter-spacing:-.035em;margin:14px 0 18px;max-width:940px}h2{font-size:28px;line-height:1.25;margin:62px 0 18px;letter-spacing:-.02em}h3{font-size:20px;line-height:1.35;margin:28px 0 12px}h4{font-size:15px;margin:18px 0 8px}.lead{font-size:18px;max-width:900px;color:var(--muted)}.meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:20px}.pill{display:inline-flex;padding:4px 9px;border:1px solid var(--line);border-radius:999px;background:var(--paper);font-size:12px;color:var(--muted)}.callout{margin:24px 0;padding:18px 20px;border-left:4px solid var(--blue);background:var(--blue-soft);border-radius:0 12px 12px 0}.callout strong{display:block;margin-bottom:4px}.grid{display:grid;gap:16px}.grid.cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.grid.cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}.card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:20px}.card h3,.card h4{margin-top:0}.metric{font-size:28px;font-weight:800;color:var(--blue)}.muted{color:var(--muted)}.small{font-size:12px}.figure{margin:24px 0;background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:20px;overflow:auto}.figure figcaption{font-size:12px;color:var(--muted);margin-top:14px}.pipeline{display:grid;grid-template-columns:repeat(5,minmax(150px,1fr));gap:28px;align-items:stretch;min-width:900px}.stage{position:relative;border:1px solid var(--line);border-radius:12px;padding:15px;background:#fbfcfe}.stage:not(:last-child)::after{content:"→";position:absolute;right:-22px;top:50%;transform:translateY(-50%);color:var(--blue);font-weight:900}.stage b{display:block;font-size:13px;color:var(--blue);margin-bottom:4px}.stage span{font-size:12px;color:var(--muted)}.stage.model{background:var(--amber-soft);border-color:#eed3a4}.stage.deterministic{background:var(--teal-soft);border-color:#b8dedb}.stage.human{background:var(--green-soft);border-color:#bfdcc9}.legend{display:flex;gap:14px;flex-wrap:wrap;margin:12px 0}.legend span{font-size:12px;color:var(--muted)}.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}.dot.model{background:var(--amber)}.dot.det{background:var(--teal)}.dot.human{background:var(--green)}table{width:100%;border-collapse:separate;border-spacing:0;background:var(--paper);border:1px solid var(--line);border-radius:14px;overflow:hidden;font-size:13px}th,td{text-align:left;vertical-align:top;padding:12px 13px;border-bottom:1px solid var(--line)}th{background:#f3f6fa;color:#435169;font-weight:700}tr:last-child td{border-bottom:0}.table-wrap{overflow:auto}.project{background:var(--paper);border:1px solid var(--line);border-radius:14px;margin:12px 0}.project summary{cursor:pointer;list-style:none;padding:16px 18px;display:flex;align-items:center;gap:12px}.project summary::-webkit-details-marker{display:none}.project summary::before{content:"+";display:grid;place-content:center;width:22px;height:22px;border:1px solid var(--line);border-radius:6px;color:var(--blue);font-weight:800}.project[open] summary::before{content:"−"}.project summary strong{font-size:16px}.project summary span{margin-left:auto;color:var(--muted);font-size:12px}.project-body{padding:0 20px 20px}.algo{display:grid;grid-template-columns:32px 1fr;gap:10px 12px;margin:14px 0}.algo i{width:28px;height:28px;border-radius:50%;display:grid;place-content:center;background:var(--blue-soft);color:var(--blue);font-style:normal;font-weight:800;font-size:12px}.algo div b{display:block;font-size:13px}.algo div span{display:block;color:var(--muted);font-size:13px}.formula{padding:16px 18px;background:#111927;color:#dbe7f5;border-radius:12px;overflow:auto;font-size:13px;line-height:1.65}.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:18px 0}.tabs button,.toolbar button{border:1px solid var(--line);background:var(--paper);color:var(--muted);padding:7px 11px;border-radius:8px;cursor:pointer}.tabs button.active,.toolbar button:hover{background:var(--blue-soft);color:var(--blue);border-color:#a9c9e6}.tab-panel{display:none}.tab-panel.active{display:block}.node-map{display:grid;grid-template-columns:repeat(4,minmax(160px,1fr));gap:34px;align-items:center;min-width:780px;padding:10px}.node{position:relative;border:1px solid var(--line);background:var(--paper);padding:14px;border-radius:12px;text-align:center}.node b{display:block}.node span{display:block;font-size:11px;color:var(--muted)}.node.arrow::after{content:"→";position:absolute;right:-25px;top:50%;color:var(--blue);font-weight:900}.node.branch{background:var(--teal-soft)}.node.review{background:var(--green-soft)}.warn{background:var(--amber-soft);border-color:#efd7ac}.risk{background:var(--red-soft);border-color:#efc7c7}.checklist{list-style:none;padding:0}.checklist li{padding:8px 0 8px 26px;position:relative;border-bottom:1px dashed var(--line)}.checklist li::before{content:"✓";position:absolute;left:4px;color:var(--green);font-weight:900}.tag{font-size:11px;padding:2px 6px;border-radius:5px;background:var(--blue-soft);color:var(--blue)}.toolbar{display:flex;justify-content:space-between;gap:10px;align-items:center;margin:18px 0}.filter{display:flex;gap:7px;flex-wrap:wrap}.source-list{columns:2;column-gap:28px}.source-list li{break-inside:avoid;margin-bottom:11px}.decision{display:grid;grid-template-columns:1fr 1fr;gap:16px}.decision article{padding:18px;border-top:3px solid var(--line);background:var(--paper)}.decision article:first-child{border-color:var(--green)}.decision article:last-child{border-color:var(--amber)}.foot{margin-top:70px;padding-top:22px;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}@media(max-width:900px){.layout{display:block}.sidebar{position:relative;width:auto;height:auto;border-right:0;border-bottom:1px solid var(--line)}.sidebar nav{grid-template-columns:repeat(2,1fr)}main{padding:30px 18px 70px}.grid.cols-2,.grid.cols-3,.decision{grid-template-columns:1fr}.source-list{columns:1}h1{font-size:36px}}
+    .sidebar .side-title{font-size:19px;line-height:1.35;margin:12px 0 20px;font-weight:800}
+  </style>
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="brand">ZHIJING · ALGORITHM NOTE</div>
+    <div class="side-title">知识消化算法<br/>图谱约束的增量融合</div>
+    <nav>
+      <a href="#executive">结论先行</a><a href="#problem">问题形式化</a><a href="#lineage">技术谱系</a><a href="#projects">参考项目</a><a href="#comparison">路线比较</a><a href="#current">知径现行算法</a><a href="#example">端到端案例</a><a href="#evaluation">评测体系</a><a href="#roadmap">可优化方向</a><a href="#references">参考资料</a>
+    </nav>
+    <div class="side-note">面向算法工程师的学习版<br/>基于当前代码与公开的一手论文/项目资料<br/>更新：2026-10</div>
+  </aside>
+  <main><div class="content">
+    <header class="hero" id="executive">
+      <div class="eyebrow">DETAILED ENGINEERING REPORT</div>
+      <h1>从“整段提示词”到<br/>图谱约束的增量融合</h1>
+      <p class="lead">这份报告解释多轮长对话如何被拆成可验证的知识、如何链接已有节点、如何区分父子层级与横向关联，以及为什么模型只能提出候选、不能直接改图。</p>
+      <div class="meta"><span class="pill">8 个参考系统/研究</span><span class="pill">10 阶段现行流水线</span><span class="pill">证据级溯源</span><span class="pill">人工审核写入</span></div>
+      <div class="callout"><strong>一句话判断</strong>知径当前不是“把全部内容加提示词扔给模型”。LLM 只负责局部候选的语义判断；会话隔离、实体锚定、局部子图、本体领域/值域、独立证据累计、层级重排、循环检测、幂等提交和人工审核均由模型之外的程序执行。</div>
+    </header>
+
+    <section id="problem">
+      <h2>1. 问题形式化：我们到底在优化什么</h2>
+      <div class="grid cols-3">
+        <article class="card"><div class="metric">S</div><h3>来源流</h3><p class="muted">多轮对话、上传文档、跨段指代和重复表述。每条证据必须能回指原消息或文档字符区间。</p></article>
+        <article class="card"><div class="metric">Gₜ</div><h3>当前知识图谱</h3><p class="muted">节点、主要父级、附加关系、知识卡片、别名和历史版本，而不是一张等待重建的空图。</p></article>
+        <article class="card"><div class="metric">ΔG</div><h3>审核候选</h3><p class="muted">新增/更新节点、调整层级、增加/移除关系、合并/删除节点；每项都带证据、置信度与风险。</p></article>
+      </div>
+      <pre class="formula">目标：寻找最小变更 ΔG，使 Gₜ₊₁ = Apply(Gₜ, ΔG)
+
+约束：
+  Evidence(ΔG) ⊆ 当前来源原文
+  NoCycle(Gₜ₊₁) = true
+  PreserveUnmentioned(Gₜ, Gₜ₊₁) = true
+  HumanApproved(ΔG) = true
+
+优化方向：关系精确率 ↑　父级命中率 ↑　重复节点率 ↓　错误改原图率 ↓　审核负担 ↓</pre>
+      <p>这与一次性“文档转知识图谱”不同。这里是<strong>有状态、增量、可撤销且以现有结构为条件</strong>的图编辑问题。最危险的错误不是少抽一个术语，而是把旧图的正确结构改坏。</p>
+    </section>
+
+    <section id="lineage">
+      <h2>2. 技术谱系：从抽三元组到受约束图编辑</h2>
+      <figure class="figure">
+        <div class="pipeline">
+          <div class="stage"><b>实体链接</b><span>BLINK：候选召回 → 精排，解决“新提及对应哪个已有实体”。</span></div>
+          <div class="stage"><b>关系抽取</b><span>REBEL：把实体与关系联合生成为结构化三元组。</span></div>
+          <div class="stage model"><b>LLM 图谱索引</b><span>GraphRAG / LightRAG：按块抽取、合并、摘要与检索。</span></div>
+          <div class="stage deterministic"><b>增量图融合</b><span>iText2KG / Graphiti：对齐已有图、去重、更新与来源追踪。</span></div>
+          <div class="stage human"><b>可审核学习图谱</b><span>知径：局部图召回 + 关系约束 + 风险分级 + 人工提交。</span></div>
+        </div>
+        <figcaption>图 1：核心范式演进。知径并非直接复刻某个 GraphRAG，而是把实体链接、关系抽取、增量融合和产品审核组合起来。</figcaption>
+      </figure>
+      <div class="legend"><span><i class="dot model"></i>模型密集步骤</span><span><i class="dot det"></i>确定性程序</span><span><i class="dot human"></i>人工决策</span></div>
+    </section>
+
+    <section id="projects">
+      <h2>3. 参考项目与论文：算法内部到底怎么工作</h2>
+      <div class="toolbar"><span class="muted">展开项目查看算法步骤、适用边界和对知径的启发。</span><div class="filter"><button id="expandAll">全部展开</button><button id="collapseAll">全部收起</button></div></div>
+
+      <details class="project" open><summary><strong>Graphiti / Zep</strong><span>动态 episode → 实体/事实图</span></summary><div class="project-body">
+        <p><b>核心问题：</b>把连续到来的对话、JSON 或文本作为 episode 写入长期记忆，同时保留来源、解析已有实体、更新事实，并允许新事实使旧边失效。</p>
+        <div class="algo"><i>1</i><div><b>Episode 入图</b><span>每次输入首先成为 EpisodicNode；前序 episode 作为指代消解上下文，不等于事实证据。</span></div><i>2</i><div><b>节点抽取与解析</b><span>从当前 episode 抽实体；随后把新实体同已有候选比较。解析阶段明确要求“相同真实对象/概念”才合并，相关但不同不能合并。</span></div><i>3</i><div><b>边抽取与指针重写</b><span>抽取事实边后，先根据实体 UUID 映射把临时端点改为已解析端点。</span></div><i>4</i><div><b>边去重与失效</b><span>对 source、target、fact 做精确快路径去重，再解析语义重复；接口显式区分 resolved、invalidated、new edges。</span></div><i>5</i><div><b>来源与检索</b><span>实体和事实保持 episode 关联；检索组合语义、关键词和图遍历，实体摘要可随新 episode 演化。</span></div></div>
+        <div class="grid cols-2"><div class="card"><h4>值得借鉴</h4><ul><li>episode 作为一等来源对象</li><li>抽取与实体解析分阶段</li><li>新增、重复、失效边语义明确</li><li>批处理仍保留 episode_indices</li></ul></div><div class="card warn"><h4>不直接照搬</h4><ul><li>双时间模型更适合现实事实记忆，学习地图暂不需要</li><li>“宽松抽取”会提高学习节点噪声</li><li>自动失效边不符合当前人工审核原则</li></ul></div></div>
+        <p class="small">一手资料：<a href="https://github.com/getzep/graphiti" target="_blank">项目仓库</a> · <a href="https://github.com/getzep/graphiti/blob/main/graphiti_core/graphiti.py" target="_blank">核心编排代码</a> · <a href="https://github.com/getzep/graphiti/blob/main/graphiti_core/prompts/dedupe_nodes.py" target="_blank">节点消歧提示</a></p>
+      </div></details>
+
+      <details class="project"><summary><strong>Microsoft GraphRAG</strong><span>局部子图 → 社区层级 → 全局检索</span></summary><div class="project-body">
+        <p><b>核心问题：</b>传统向量 RAG 难以回答“整个语料讲了什么”或跨文档关系问题。GraphRAG 在索引期付出较高成本，把文本转成实体关系图和多层社区报告。</p>
+        <div class="algo"><i>1</i><div><b>TextUnit</b><span>文档按配置切成带 overlap 的文本单元。</span></div><i>2</i><div><b>子图抽取</b><span>Standard 模式让 LLM 从每个 TextUnit 抽实体、关系和可选 claims；每个单元先形成局部子图。</span></div><i>3</i><div><b>合并与摘要</b><span>同 title+type 的实体合并描述数组；同 source+target 的关系合并描述，再用 LLM 汇总为单一描述。</span></div><i>4</i><div><b>社区检测</b><span>对图做分层 Leiden 聚类，形成不同粒度的 community hierarchy。</span></div><i>5</i><div><b>社区报告与嵌入</b><span>为社区生成 bottom-up 摘要；对实体描述、文本块和社区报告建立向量索引。</span></div></div>
+        <p><b>FastGraphRAG 变体：</b>用 NLTK/spaCy 名词短语替代 LLM 实体抽取，用同文本单元共现定义关系。成本显著降低，但关系更噪。官方文档估计图抽取约占 Standard 索引成本的 75%。</p>
+        <div class="callout"><strong>对知径的启发</strong>“分块抽取后全局合并”非常适用；社区检测和社区报告更适合大语料全局问答，不适合每次消化都重建的个人学习树。</div>
+        <p class="small">一手资料：<a href="https://microsoft.github.io/graphrag/index/default_dataflow/" target="_blank">Indexing Dataflow</a> · <a href="https://microsoft.github.io/graphrag/index/methods/" target="_blank">Standard 与 Fast 方法</a></p>
+      </div></details>
+
+      <details class="project"><summary><strong>LightRAG</strong><span>双层检索 + 增量图索引</span></summary><div class="project-body">
+        <p><b>核心问题：</b>GraphRAG 索引昂贵；普通向量检索又只看局部相似文本。LightRAG 把图结构与向量表示结合，并区分低层具体实体/关系和高层主题信息。</p>
+        <div class="algo"><i>1</i><div><b>图增强索引</b><span>从新文档提取实体与关系，建立文本块、实体、关系之间的索引。</span></div><i>2</i><div><b>低层检索</b><span>面向具体实体和局部事实，从关键词命中相关实体及其邻居。</span></div><i>3</i><div><b>高层检索</b><span>面向抽象主题与全局问题，从关系/主题层聚合图上下文。</span></div><i>4</i><div><b>混合上下文</b><span>把图检索结果与向量检索到的原始文本结合，避免只依赖不完整的边。</span></div><i>5</i><div><b>增量更新</b><span>新文档只更新受影响的索引与图元素，强调快速适应动态知识库。</span></div></div>
+        <div class="grid cols-2"><div class="card"><h4>知径已吸收</h4><p>局部种子节点 + 图邻域扩展，相当于无需额外 embedding 的低成本 local retrieval。</p></div><div class="card"><h4>尚未吸收</h4><p>真正的向量双层召回、全局主题检索与图/文本混合排序。</p></div></div>
+        <p class="small">一手资料：<a href="https://arxiv.org/abs/2410.05779" target="_blank">LightRAG 论文</a> · <a href="https://github.com/HKUDS/LightRAG" target="_blank">官方仓库</a></p>
+      </div></details>
+
+      <details class="project"><summary><strong>KAG / OpenSPG</strong><span>Schema + 语义对齐 + 逻辑形式推理</span></summary><div class="project-body">
+        <p><b>核心问题：</b>专业领域仅靠向量相似度容易检索到“文字像但逻辑不对”的内容。KAG 把知识层、自由信息层和原文块互相索引，并用逻辑形式指导检索和推理。</p>
+        <div class="algo"><i>1</i><div><b>LLM-friendly 表示</b><span>实体/事件类型、概念树、实例到概念的 belongTo、规则和原文 supporting_chunks 共存。</span></div><i>2</i><div><b>KAG-Builder</b><span>结构化信息获取 → 知识语义对齐 → 图存储。既能无 schema OpenIE，也能受专业 schema 约束。</span></div><i>3</i><div><b>互索引</b><span>chunk、instance、concept 和 schema 之间建立双向引用，回答可以回到原文。</span></div><i>4</i><div><b>知识对齐</b><span>类型匹配、实体链接、概念补全与 isA/hypernym 关系增强；匹配失败时再做语义推理。</span></div><i>5</i><div><b>Logical Form Solver</b><span>问题分解成检索、排序、数学、演绎、输出等逻辑算子；多轮反思判断答案是否充分。</span></div></div>
+        <p><b>实验意义：</b>KAG 论文报告知识对齐加入互索引后，三个数据集的 top-5 recall 分别提升 9.2%、28.4%、9.5%，平均 15.7%。这说明“先对齐概念体系再检索”可能比继续堆提示词更有效。</p>
+        <p class="small">一手资料：<a href="https://arxiv.org/abs/2409.13731" target="_blank">KAG 论文</a> · <a href="https://github.com/OpenSPG/KAG" target="_blank">官方仓库</a></p>
+      </div></details>
+
+      <details class="project"><summary><strong>BLINK</strong><span>实体链接：高召回候选 → 精排</span></summary><div class="project-body">
+        <p><b>核心问题：</b>文本中的 mention 应链接到数百万候选实体中的哪一个？如果一次让昂贵模型比较全部实体，无法扩展。</p>
+        <pre class="formula">阶段 1 · Bi-encoder
+q = EncoderMention(mention + context)
+eᵢ = EncoderEntity(title + description)
+TopK = ANN(q, {eᵢ})
+
+阶段 2 · Cross-encoder
+scoreᵢ = CrossEncoder([mention context ; candidate description])
+link = argmax scoreᵢ</pre>
+        <p>Bi-encoder 可离线计算实体向量并快速 ANN 召回；Cross-encoder 让 mention 与候选描述进行细粒度交互。论文展示对 590 万 Wikipedia 实体的候选检索可达到毫秒量级，并通过蒸馏把部分精排能力迁回召回器。</p>
+        <div class="callout"><strong>对知径最直接的启发</strong>不要让 LLM 看整张图。先用便宜算法召回 10～20 个可能节点，再仅对歧义候选做精排。当前知径完成了第一阶段的文本/图召回和规则重排，但还没有 embedding bi-encoder 与按需 cross-encoder。</div>
+        <p class="small">一手资料：<a href="https://arxiv.org/abs/1911.03814" target="_blank">BLINK 论文</a> · <a href="https://github.com/facebookresearch/BLINK" target="_blank">代码</a></p>
+      </div></details>
+
+      <details class="project"><summary><strong>REBEL</strong><span>关系抽取：序列到序列的联合生成</span></summary><div class="project-body">
+        <p><b>核心问题：</b>传统关系抽取通常是 NER → 实体配对 → 关系分类，多步误差会级联，而且关系类型数量受分类器限制。</p>
+        <p>REBEL 用 BART 把关系抽取重写成 seq2seq：输入原文，输出带特殊标记的三元组序列，统一完成实体边界、端点和关系类型生成；论文覆盖 200+ 关系类型。优势是结构统一、开放性强；风险是自回归模型可能漏三元组、重复或产生格式错误。</p>
+        <div class="grid cols-2"><div class="card"><h4>知径相似处</h4><p>一次结构化调用联合输出 concepts、relations、corrections，减少多次 API 成本。</p></div><div class="card risk"><h4>知径额外防线</h4><p>输出必须经过 JSON 修复、证据原文校验、端点存在性、白名单关系、阈值和循环检测；生成结果不是最终图。</p></div></div>
+        <p class="small">一手资料：<a href="https://aclanthology.org/2021.findings-emnlp.204/" target="_blank">ACL Anthology 论文</a></p>
+      </div></details>
+
+      <details class="project"><summary><strong>iText2KG / ATOM</strong><span>文档蒸馏 → 增量实体/关系 → 图集成</span></summary><div class="project-body">
+        <p><b>核心问题：</b>LLM 直接构图会产生语义重复实体、未解析关系和长上下文“遗忘”。iText2KG 将构图拆成四个模块。</p>
+        <div class="algo"><i>1</i><div><b>Document Distiller</b><span>按用户 schema 把原文改写成语义块，提高信噪比。</span></div><i>2</i><div><b>Incremental Entity Extractor</b><span>抽局部实体，并以名称/标签 embedding 与全局实体做余弦对齐。</span></div><i>3</i><div><b>Incremental Relation Extractor</b><span>在解析后的局部或全局实体集合上抽关系，防止关系端点漂移。</span></div><i>4</i><div><b>Integrator</b><span>写入 Neo4j 并可继续扩展已有图。</span></div></div>
+        <p>其后续实现加入 atomic fact decomposition：先把长文本分成最小事实，再并行抽取和合并，针对长上下文遗漏问题。它还尝试用距离度量替代部分 LLM resolution。</p>
+        <div class="callout"><strong>对知径的启发</strong>“原子事实层”可能是下一阶段最有价值的升级：目前知径直接从片段生成概念和关系；增加轻量事实中间层，可以减少模型把同段共现误判为关系，也能让证据校验更细。</div>
+        <p class="small">一手资料：<a href="https://arxiv.org/abs/2409.03284" target="_blank">iText2KG 论文</a> · <a href="https://github.com/AuvaLab/itext2kg" target="_blank">官方仓库</a></p>
+      </div></details>
+
+      <details class="project"><summary><strong>HippoRAG</strong><span>OpenIE 图 + Personalized PageRank</span></summary><div class="project-body">
+        <p><b>核心问题：</b>普通 top-k chunk 检索难以把分散在不同文档的关联记忆联结起来。HippoRAG 用知识图谱充当“海马索引”，用图扩散召回关联事实。</p>
+        <div class="algo"><i>1</i><div><b>OpenIE 图</b><span>从文档生成实体与关系，跨 chunk 的同义实体被连接/合并。</span></div><i>2</i><div><b>Query-to-node</b><span>查询先映射到图中的种子实体或短语节点。</span></div><i>3</i><div><b>PPR 扩散</b><span>以查询种子为 personalization vector 运行 Personalized PageRank；多跳相关节点通过图传播获得分数。</span></div><i>4</i><div><b>Passage ranking</b><span>节点得分回传到来源段落，选出跨文档、多跳证据供生成模型回答。</span></div></div>
+        <p><b>与知径的关系：</b>HippoRAG主要解决“建好图之后怎么检索”，并不直接解决安全增量写入。未来知识库问答可借鉴 PPR；当前消化阶段只需一跳邻域，避免图中错误边被扩散放大。</p>
+        <p class="small">一手资料：<a href="https://arxiv.org/abs/2405.14831" target="_blank">HippoRAG 论文</a> · <a href="https://github.com/OSU-NLP-Group/HippoRAG" target="_blank">官方仓库</a></p>
+      </div></details>
+    </section>
+
+    <section id="comparison">
+      <h2>4. 路线比较：各系统解决的并不是同一个问题</h2>
+      <div class="table-wrap"><table><thead><tr><th>系统</th><th>主要任务</th><th>候选生成</th><th>已有图融合</th><th>证据溯源</th><th>适合知径程度</th></tr></thead><tbody>
+        <tr><td>Graphiti</td><td>动态长期记忆</td><td>LLM 实体/事实</td><td>节点与边 resolution、失效</td><td>Episode 一等对象</td><td><b>高</b>：增量与来源设计</td></tr>
+        <tr><td>GraphRAG</td><td>大语料全局/局部问答</td><td>LLM 或 NLP 共现</td><td>同名同型合并、社区重建</td><td>TextUnit IDs</td><td>中：分块合并可用，社区索引偏重</td></tr>
+        <tr><td>LightRAG</td><td>低成本图检索</td><td>实体关系 + 关键词</td><td>增量索引</td><td>图/文本联合</td><td>高：双层候选召回</td></tr>
+        <tr><td>KAG</td><td>专业领域逻辑问答</td><td>Schema/OpenIE 混合</td><td>知识对齐与概念补全</td><td>Mutual indexing</td><td>高：概念体系和语义对齐</td></tr>
+        <tr><td>BLINK</td><td>实体链接</td><td>Bi-encoder ANN</td><td>Cross-encoder 选实体</td><td>不负责</td><td>高：候选召回/精排范式</td></tr>
+        <tr><td>REBEL</td><td>实体关系联合抽取</td><td>Seq2seq 生成</td><td>不负责</td><td>不内建</td><td>中：抽取范式可用，需外部防线</td></tr>
+        <tr><td>iText2KG</td><td>增量文档构图</td><td>蒸馏后 LLM 抽取</td><td>Embedding 对齐</td><td>文档/事实</td><td>高：原子事实与分阶段融合</td></tr>
+        <tr><td>HippoRAG</td><td>多跳关联检索</td><td>Query seeds</td><td>非主要关注</td><td>节点到 passage</td><td>中：更适合知识问答阶段</td></tr>
+      </tbody></table></div>
+    </section>
+
+    <section id="current">
+      <h2>5. 知径 v9：本体约束、实体锚定、证据累计的增量融合</h2>
+      <div class="tabs" role="tablist"><button class="active" data-tab="overview">总体流程</button><button data-tab="context">上下文工程</button><button data-tab="retrieval">局部图召回</button><button data-tab="fusion">关系与融合</button><button data-tab="safety">审核与提交</button></div>
+
+      <div class="tab-panel active" id="tab-overview">
+        <figure class="figure"><div class="node-map">
+          <div class="node arrow"><b>① 来源隔离</b><span>对话/文档不跨源混块</span></div><div class="node arrow"><b>② 预算与分块</b><span>问答对 + 语义边界</span></div><div class="node arrow branch"><b>③ 实体锚定</b><span>名称/别名/知识卡片</span></div><div class="node"><b>④ 局部子图</b><span>类型 + 已有边 + 一跳邻域</span></div>
+          <div class="node arrow"><b>⑤ 受约束抽取</b><span>实体链接后再判断关系</span></div><div class="node arrow branch"><b>⑥ 证据账本</b><span>逐字校验 + 独立支持累计</span></div><div class="node arrow branch"><b>⑦ 本体校验</b><span>领域/值域/关系方向</span></div><div class="node"><b>⑧ 图约束规划</b><span>阈值/父级评分/防环</span></div>
+          <div class="node arrow review"><b>⑨ 人工审核</b><span>采纳/编辑/否决</span></div><div class="node arrow review"><b>⑩ 原子提交</b><span>revision + idempotency</span></div><div class="node review"><b>审计与撤销</b><span>改动高亮、批次回退</span></div>
+        </div><figcaption>图 2：模型只负责第 ⑤ 阶段的候选语义判断；实体候选、本体校验、证据累计与提交均在模型之外完成。流程不是“模型输出 = 图谱写入”。</figcaption></figure>
+      </div>
+
+      <div class="tab-panel" id="tab-context">
+        <h3>5.1 上下文预算与自适应降级</h3>
+        <p>系统不相信供应商模型声明的上下文窗口，而是把它视为“请求信封”，并为输出、系统提示和安全余量预留空间。</p>
+        <pre class="formula">W = clamp(requestEnvelope, 4096, 32768)
+output = clamp(0.25W, 900, 4000)
+safety = max(256, 0.06W)
+remaining = W - output - safety - systemSchema - 64
+
+sourceChunk = clamp(0.62 × remaining, 700, 3200)
+rollingContext = clamp(0.13 × remaining, 80, 700)
+graphContext = clamp(remaining - sourceChunk - rollingContext, 80, 1000)</pre>
+        <p>不同历史对话和文档不会进入同一个抽取窗口，避免无关实体因共处长上下文而被误连。单个对话优先保留问答对，再按句号、换行、分号等语义边界拆长回答；跨块上下文只保存 activeEntities 和 establishedRelations，用于指代消解，明确禁止作为证据。</p>
+        <h4>输入溢出恢复顺序</h4>
+        <ol><li>逐级压缩 rolling context 与 graph context：100% → 62% → 32% → 0。</li><li>仍溢出时把来源块缩至约 52%，最大递归深度 3。</li><li>输出截断时直接缩块重试，而不是继续放大 max_tokens。</li><li>记录 provider + baseURL + model 的成功/失败信封，6 小时内动态收紧下一次预算。</li></ol>
+      </div>
+
+      <div class="tab-panel" id="tab-retrieval">
+        <h3>5.2 局部图谱候选召回</h3>
+        <p>对每个已有节点分别计算标题/别名匹配和知识卡片匹配。当前使用中文友好的规范化与 bigram containment，不需要额外 embedding API。</p>
+        <pre class="formula">labelScore = max containment(title or aliases, sourceChunk)
+cardScore  = max containment(summary or keyPoints, sourceChunk)
+
+seedScore = min(1,
+  max(0.82 × labelScore + 0.18 × cardScore,
+      0.68 × cardScore))
+
+seed gate: seedScore ≥ 0.32 OR labelScore ≥ 0.45</pre>
+        <p>先用约 55% 的候选名额选 seed，再扩展一跳邻域：主要父级权重 0.92、附加父级 0.86、直接子级 0.72，最后用剩余高分 seed 补满。v9 不再输出扁平候选数组，而是输出包含节点类型和已有边的局部子图；默认最多 12 个节点，发生上下文压缩时依次降到 9、6、3。</p>
+        <div class="callout"><strong>关键边界</strong><code>retrieval.reason</code> 只说明“为什么召回”，不能作为来源证据。seed 比 parent/child 更能说明文本相关，但任何候选都不能替代 SOURCE_CHUNK 的原文引文。</div>
+      </div>
+
+      <div class="tab-panel" id="tab-fusion">
+        <h3>5.3 抽取、跨块合并与图谱融合</h3>
+        <div class="grid cols-2"><div class="card"><h4>LLM 输出 schema</h4><ul><li>concepts：短标题、本体类型、摘要、别名、证据</li><li>relations：6 种白名单关系、方向、描述、证据</li><li>corrections：删除节点、移除关系、合并节点</li></ul></div><div class="card"><h4>程序确定性检查</h4><ul><li>证据 quote 必须是原消息连续子串</li><li>关系端点必须满足本体领域/值域</li><li>跨块证据按独立来源累计，overlap 不重复计分</li><li>重复、父子重复线和循环被拒绝</li></ul></div></div>
+        <h4>轻量操作本体</h4><p>节点使用 topic、concept、method、mechanism、system、component、task、metric、tool、artifact 十类稳定类型。本体不是背景说明，而是可执行约束：例如 <code>part_of</code> 必须从组成项/机制指向整体，<code>applies_to</code> 必须从方法/工具指向任务/系统，<code>contrasts_with</code> 只能连接可比较类型。类型未知时保持开放，避免启发式误杀。</p>
+        <h4>独立证据累计</h4><pre class="formula">support₁ = c₁
+supportₖ₊₁ = 1 - (1 - supportₖ) × (1 - wₖ × cₖ₊₁)
+
+same overlapped message: w = 0
+another message in same conversation: w = 0.28
+another conversation or document: w = 0.46</pre>
+        <p>旧算法对重复抽取只取最高置信度；v9 区分“同一消息被 overlap 重复抽到”和“另一个来源提供了独立支持”。因此中等证据必须积累后才能越过新增阈值，重复切块不会伪造证据量。</p>
+        <h4>实体链接</h4><p>新概念先同已有节点匹配。精确标题/别名优先，其次使用规范化 bigram 相似度；匹配后生成知识卡片更新，而不是重复节点。关系证据若只用于说明端点之间的关系，不会顺便扩写已有卡片。</p>
+        <h4>层级关系门控</h4>
+        <div class="table-wrap"><table><thead><tr><th>操作</th><th>最低置信度</th><th>附加条件</th></tr></thead><tbody><tr><td>一般新节点</td><td>0.96</td><td>必须有独立卡片价值和原文证据</td></tr><tr><td>结构明确的新下级</td><td>0.95</td><td>有层级关系、要点，且为核心或明确核心机制</td></tr><tr><td>更新已有知识卡片</td><td>0.90</td><td>不是仅为关系端点服务的重复证据</td></tr><tr><td>一般层级关系</td><td>0.95</td><td>description 必须是实质性语义依据</td></tr><tr><td>修改已有结构</td><td>0.97</td><td>或 0.95 + 原文明示“归入/属于/放到下面”</td></tr><tr><td>新增一级分支</td><td>0.96</td><td>rootCandidate 且核心，或多来源实质重复</td></tr><tr><td>非层级关联</td><td>0.92</td><td>每批最多 2 条，默认不自动采纳</td></tr></tbody></table></div>
+        <h4>父级重排分数</h4>
+        <pre class="formula">parentScore = confidence
+            + 0.035 × explicitPlacement
+            + min(0.02, 0.01 × extraEvidenceSources)
+            + min(0.035, 0.012 × parentDepth)
+            - 0.045 × isRoot
+            - min(0.025, 0.004 × max(0, childCount - 6))</pre>
+        <p>这个分数只在已经越过安全阈值的候选父级之间重排。更具体的父级获得小幅奖励，根节点和过宽分支受惩罚；它不会把低置信度关系“加分救活”。</p>
+      </div>
+
+      <div class="tab-panel" id="tab-safety">
+        <h3>5.4 人工审核、版本冲突与幂等提交</h3>
+        <ul class="checklist"><li>模型只返回 preview，永不直接写图。</li><li>删除、合并、移除关系只有命中明确纠错表达才生成，而且默认不采纳。</li><li>用户可逐项采纳、编辑、否决，也可批量决定。</li><li>提交要求 baseRevision 与 currentRevision 相同，避免审核期间图谱被其他操作修改。</li><li>幂等键绑定 account、library、job 和 revision；同一键不同内容会被拒绝。</li><li>最终 apply 再执行循环与关系冲突校验；整批原子提交并留下 audit。</li></ul>
+      </div>
+    </section>
+
+    <section id="example">
+      <h2>6. 端到端案例：为什么“前缀缓存”应纵向挂载</h2>
+      <div class="grid cols-2"><article class="card"><h3>输入来源</h3><p>“前缀缓存（Prefix Caching）复用已经计算过的 KV Cache，是 KV Cache 优化中的缓存复用机制，而不是一个独立的 AI Infra 一级方向。”</p><p class="small muted">已有图：AI Infra → 推理服务 → KV Cache 优化</p></article><article class="card"><h3>错误的一次性生成</h3><p>可能创建“前缀缓存”一级分支，并追加“相关于 KV Cache”的橙色虚线。它保留了共现关系，却破坏了知识层级。</p></article></div>
+      <figure class="figure"><svg viewBox="0 0 980 300" width="100%" role="img" aria-label="前缀缓存增量挂载过程">
+        <defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L7,3 z" fill="#2867ad"/></marker></defs>
+        <g font-family="Arial,Microsoft YaHei" font-size="14"><rect x="28" y="110" rx="12" width="150" height="64" fill="#eaf3fb" stroke="#9bbfdf"/><text x="103" y="137" text-anchor="middle" font-weight="700">来源片段</text><text x="103" y="158" text-anchor="middle" font-size="12">Prefix Caching</text>
+        <path d="M178 142 H255" stroke="#2867ad" stroke-width="2" marker-end="url(#arrow)"/><rect x="270" y="76" rx="12" width="180" height="132" fill="#fff" stroke="#dce4ef"/><text x="360" y="104" text-anchor="middle" font-weight="700">局部子图召回</text><text x="360" y="132" text-anchor="middle" font-size="12">KV Cache 优化 · seed</text><text x="360" y="154" text-anchor="middle" font-size="12">推理服务 · parent</text><text x="360" y="176" text-anchor="middle" font-size="12">相邻机制 · child</text>
+        <path d="M450 142 H527" stroke="#2867ad" stroke-width="2" marker-end="url(#arrow)"/><rect x="542" y="91" rx="12" width="180" height="102" fill="#e7f5f4" stroke="#9ed0cc"/><text x="632" y="119" text-anchor="middle" font-weight="700">关系候选比较</text><text x="632" y="146" text-anchor="middle" font-size="12">root 受惩罚 −0.045</text><text x="632" y="168" text-anchor="middle" font-size="12">具体父级 depth 加分</text>
+        <path d="M722 142 H799" stroke="#2867ad" stroke-width="2" marker-end="url(#arrow)"/><rect x="814" y="110" rx="12" width="142" height="64" fill="#eaf6ef" stroke="#9ec9af"/><text x="885" y="137" text-anchor="middle" font-weight="700">审核候选</text><text x="885" y="158" text-anchor="middle" font-size="12">KV Cache → 前缀缓存</text></g>
+      </svg><figcaption>图 3：召回已有局部结构后，模型提出 is_a/part_of，程序再用阈值与父级评分选择具体挂载点。最终没有额外橙色关系。</figcaption></figure>
+    </section>
+
+    <section id="evaluation">
+      <h2>7. 评测：不能只看“生成了多少审核项”</h2>
+      <div class="table-wrap"><table><thead><tr><th>层级</th><th>指标</th><th>含义</th><th>推荐测试方式</th></tr></thead><tbody>
+        <tr><td>候选召回</td><td>Parent Recall@K</td><td>正确父级是否出现在局部候选中</td><td>对每个标注新节点检查 K=5/10/12</td></tr>
+        <tr><td>实体链接</td><td>Existing-node Accuracy</td><td>应更新旧节点时是否避免重复创建</td><td>同义词、缩写、中英文别名集</td></tr>
+        <tr><td>关系抽取</td><td>Hierarchy Precision / Recall</td><td>父子边是否既准确又不漏</td><td>按 is_a、part_of 分开统计</td></tr>
+        <tr><td>结构质量</td><td>Root Branch Rate</td><td>新增节点直接挂根的比例</td><td>必须结合人工“确应一级”标签判断</td></tr>
+        <tr><td>结构质量</td><td>Width / Depth / Orphan</td><td>是否持续横向膨胀、深度不足或孤立</td><td>消化前后图统计，但不能单独作为正确性</td></tr>
+        <tr><td>安全</td><td>Destructive False Positive</td><td>错误删除/合并/移动旧图次数</td><td>任何非零都应阻断发布</td></tr>
+        <tr><td>证据</td><td>Evidence Exactness</td><td>每项证据能否逐字回到来源</td><td>程序字符区间校验，应接近 100%</td></tr>
+        <tr><td>产品成本</td><td>Review Burden</td><td>每千来源 token 的审核项数量与否决率</td><td>过高说明抽取阈值或粒度不合理</td></tr>
+      </tbody></table></div>
+      <div class="callout"><strong>重要提醒</strong>“图变得更深”不是独立目标。如果新增纵向节点与来源没有稳定的语义从属关系，它只是把横向噪声改造成纵向噪声。核心指标必须是父级关系精确率，而不是深度本身。</div>
+    </section>
+
+    <section id="roadmap">
+      <h2>8. 可以修改优化的地方：按收益与风险排序</h2>
+      <div class="decision"><article><h3>建议优先实验</h3><ol><li><b>证据冲突账本</b>：正证据和反证分别累计，使新来源明确否定旧结论时进入修改审核。</li><li><b>按需父级 verifier</b>：仅当前两名父级分差很小时发起第二次轻量比较，不让每次消化成本翻倍。</li><li><b>可选 embedding 召回</b>：标题/卡片文本差异很大时补充语义候选；仍由本体与证据层过滤。</li><li><b>本体消融与阈值校准</b>：在人工质量集上分别关闭本体、证据累计和局部子图，量化各模块贡献。</li></ol></article><article><h3>暂不建议直接加入</h3><ol><li><b>自动社区重建</b>：个人学习图规模尚小，成本和结构抖动大于收益。</li><li><b>双时间事实模型</b>：除非产品开始管理会过期的现实事实。</li><li><b>全自动删除/失效</b>：目前应继续由用户确认。</li><li><b>为追求连通率补边</b>：会重新制造大量橙色虚线。</li></ol></article></div>
+      <h3>推荐的下一版算法草案</h3>
+      <pre class="formula">for chunk in semantic_chunks(source):
+    facts = extract_atomic_facts(chunk)             # 只含可逐字验证的原子事实
+    mentions = derive_concepts(facts)
+    candidates = hybrid_recall(mentions, Gₜ)        # lexical + card + optional vector + 1-hop
+    links = resolve_entities(mentions, candidates)
+    relations = propose_relations(facts, links)
+
+    for relation in relations:
+        if relation.is_hierarchy:
+            shortlist = admissible_parents(relation, Gₜ)
+            parent = deterministic_rank(shortlist)
+            if margin(parent[0], parent[1]) < δ:
+                parent = pairwise_verify(parent[:2], facts)
+        validate_evidence(relation)
+
+ΔG = merge_and_gate(all_chunk_results)
+return human_review(ΔG)                              # 模型仍不能直接提交</pre>
+      <p>这个版本的真正创新点不是“再写一段更强提示词”，而是把模型推理放在一个可观测、可校准、可退化的候选决策系统中：便宜召回负责不漏，关系语义负责不乱挂，确定性规则负责不破坏，人工审核负责最终权力。</p>
+    </section>
+
+    <section id="references">
+      <h2>9. 参考资料</h2>
+      <ol class="source-list">
+        <li><a href="https://github.com/getzep/graphiti" target="_blank">Graphiti: Build Real-Time Knowledge Graphs for AI Agents</a></li>
+        <li><a href="https://microsoft.github.io/graphrag/index/default_dataflow/" target="_blank">Microsoft GraphRAG Indexing Dataflow</a></li>
+        <li><a href="https://microsoft.github.io/graphrag/index/methods/" target="_blank">GraphRAG Indexing Methods</a></li>
+        <li><a href="https://arxiv.org/abs/2410.05779" target="_blank">LightRAG: Simple and Fast Retrieval-Augmented Generation</a></li>
+        <li><a href="https://arxiv.org/abs/2409.13731" target="_blank">KAG: Boosting LLMs in Professional Domains</a></li>
+        <li><a href="https://arxiv.org/abs/1911.03814" target="_blank">BLINK: Scalable Zero-shot Entity Linking</a></li>
+        <li><a href="https://aclanthology.org/2021.findings-emnlp.204/" target="_blank">REBEL: Relation Extraction By End-to-end Language Generation</a></li>
+        <li><a href="https://arxiv.org/abs/2409.03284" target="_blank">iText2KG: Incremental Knowledge Graph Construction</a></li>
+        <li><a href="https://arxiv.org/abs/2405.14831" target="_blank">HippoRAG: Neurobiologically Inspired Long-Term Memory</a></li>
+        <li><a href="https://github.com/OpenSPG/KAG" target="_blank">OpenSPG/KAG Official Repository</a></li>
+        <li><a href="https://academic.oup.com/bioinformatics/article/40/3/btae104/7612230" target="_blank">SPIRES / OntoGPT: Structured Prompt Interrogation and Recursive Extraction of Semantics</a></li>
+        <li><a href="https://aclanthology.org/2024.textgraphs-1.5/" target="_blank">Two-Step Knowledge Extraction with Ontology-Based Verification</a></li>
+        <li><a href="https://aclanthology.org/2025.findings-acl.223/" target="_blank">Taxonomy-Driven Knowledge Graph Construction</a></li>
+      </ol>
+    </section>
+    <footer class="foot">本报告区分了公开项目的原始设计、从其得到的工程启发和知径已经实现的代码路径。项目性能数字仅引用原论文/官方文档；知径部分以当前仓库实现为准。</footer>
+  </div></main>
+</div>
+<script>
+  const tabButtons=[...document.querySelectorAll('[data-tab]')];
+  tabButtons.forEach(button=>button.addEventListener('click',()=>{
+    tabButtons.forEach(item=>item.classList.toggle('active',item===button));
+    document.querySelectorAll('.tab-panel').forEach(panel=>panel.classList.toggle('active',panel.id===`tab-${button.dataset.tab}`));
+  }));
+  document.getElementById('expandAll').addEventListener('click',()=>document.querySelectorAll('.project').forEach(item=>item.open=true));
+  document.getElementById('collapseAll').addEventListener('click',()=>document.querySelectorAll('.project').forEach(item=>item.open=false));
+  const links=[...document.querySelectorAll('.sidebar nav a')];
+  const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{
+    if(entry.isIntersecting) links.forEach(link=>link.classList.toggle('active',link.getAttribute('href')===`#${entry.target.id}`));
+  }),{rootMargin:'-20% 0px -70% 0px'});
+  document.querySelectorAll('main section, main header').forEach(section=>observer.observe(section));
+</script>
+</body>
+</html>

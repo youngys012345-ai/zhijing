@@ -1,0 +1,31 @@
+[Unit]
+Description=Zhijing lightweight demo
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=zhijing
+Group=zhijing
+WorkingDirectory=/opt/zhijing/current
+EnvironmentFile=/etc/zhijing/zhijing.env
+Environment=HOST=127.0.0.1
+Environment=PORT=3000
+Environment=NODE_ENV=production
+Environment=NODE_OPTIONS=--max-old-space-size=768
+ExecStart=/usr/bin/node scripts/run-local.mjs start --host 127.0.0.1 --port 3000
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=30
+KillSignal=SIGTERM
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=true
+ReadWritePaths=/opt/zhijing/current/.vinext-runtime
+MemoryHigh=900M
+MemoryMax=1100M
+TasksMax=160
+
+[Install]
+WantedBy=multi-user.target

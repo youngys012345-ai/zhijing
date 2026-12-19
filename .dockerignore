@@ -1,0 +1,15 @@
+.git
+.github
+.next
+.vinext-runtime
+dist
+node_modules
+test-results
+playwright-report
+.dev.vars
+.env
+.env.*.local
+integrations/openjiuwen/.venv
+integrations/openjiuwen/**/__pycache__
+docs/华为云openJiuwen智能体创新大赛
+*.log

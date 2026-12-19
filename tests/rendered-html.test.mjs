@@ -1,91 +1,453 @@
 import assert from "node:assert/strict";
-import { access, readFile, readdir } from "node:fs/promises";
+import { readFile } from "node:fs/promises";
 import test from "node:test";
 
-const developmentPreviewMeta =
-  /<meta(?=[^>]*\bname=["']codex-preview["'])(?=[^>]*\bcontent=["']development["'])[^>]*>/i;
-const templateRoot = new URL("../", import.meta.url);
-const previewRoot = new URL("../app/_sites-preview/", import.meta.url);
-
-async function render() {
+async function fetchWorker(path = "/", init) {
   const workerUrl = new URL("../dist/server/index.js", import.meta.url);
   workerUrl.searchParams.set("test", `${process.pid}-${Date.now()}`);
   const { default: worker } = await import(workerUrl.href);
 
   return worker.fetch(
-    new Request("http://localhost/", {
-      headers: { accept: "text/html" },
-    }),
-    {
-      ASSETS: {
-        fetch: async () => new Response("Not found", { status: 404 }),
-      },
-    },
-    {
-      waitUntil() {},
-      passThroughOnException() {},
-    },
+    new Request(`http://localhost${path}`, init ?? { headers: { accept: "text/html" } }),
+    { ASSETS: { fetch: async () => new Response("Not found", { status: 404 }) } },
+    { waitUntil() {}, passThroughOnException() {} },
   );
 }
 
-test("server-renders the starter loading skeleton", async () => {
+async function render() {
+  return fetchWorker();
+}
+
+test("server-renders a stable hydration bootstrap for the learning workbench", async () => {
   const response = await render();
   assert.equal(response.status, 200);
   assert.match(response.headers.get("content-type") ?? "", /^text\/html\b/i);
 
   const html = await response.text();
-  assert.match(html, developmentPreviewMeta);
-  assert.match(html, /<title>Your site is taking shape<\/title>/i);
-  assert.match(html, /Building your site/);
-  assert.match(html, /Your site is taking shape/);
-  assert.match(
-    html,
-    /Your first version will appear here automatically when it’s ready\./,
-  );
-  assert.doesNotMatch(html, /Codex/);
-  assert.match(html, /react-loading-skeleton/);
-  assert.match(html, /role="status"/);
+  assert.match(html, /<html lang="zh-CN">/i);
+  assert.match(html, /<title>知径 · AI 学习工作台<\/title>/i);
+  assert.match(html, /class="workspace-bootstrap"/);
+  assert.match(html, /aria-busy="true"/);
+  assert.match(html, /正在载入知径工作台/);
+  assert.match(html, /class="brand-logo-lockup"/);
+  assert.doesNotMatch(html, /Hydration failed|Unhandled Script Error/);
+  assert.doesNotMatch(html, /Your site is taking shape|react-loading-skeleton|codex-preview/i);
 });
 
-test("keeps the loading skeleton scoped and disposable", async () => {
-  const [preview, css, page, layout, packageJson, files] = await Promise.all([
-    readFile(new URL("SkeletonPreview.tsx", previewRoot), "utf8"),
-    readFile(new URL("preview.css", previewRoot), "utf8"),
+test("exposes a safe model catalog and structured provider errors", async () => {
+  const catalogResponse = await fetchWorker("/api/chat/models");
+  assert.equal(catalogResponse.status, 200);
+  const catalog = await catalogResponse.json();
+  assert.equal(catalog.defaultProviderId, "deepseek");
+  assert.ok(Array.isArray(catalog.providers));
+  assert.ok(catalog.providers.some((provider) => provider.id === "deepseek"));
+  assert.doesNotMatch(JSON.stringify(catalog), /api[_-]?key|sk-/i);
+
+  const unavailableResponse = await fetchWorker("/api/chat", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ providerId: "openai", modelId: "gpt-5.6-terra", messages: [{ role: "user", content: "你好" }] }),
+  });
+  assert.equal(unavailableResponse.status, 503);
+  const error = await unavailableResponse.json();
+  assert.equal(error.code, "PROVIDER_UNCONFIGURED");
+  assert.equal(error.retryable, false);
+  assert.equal(typeof error.requestId, "string");
+});
+
+test("keeps key interactions wired to real state updates", async () => {
+  const [page, layout, styles, packageJson, persistentState, localAccount, graphDomain, chatRoute, chatModels, modelRoute, providerRuntime, chatErrors] = await Promise.all([
     readFile(new URL("../app/page.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/layout.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../app/globals.css", import.meta.url), "utf8"),
     readFile(new URL("../package.json", import.meta.url), "utf8"),
-    readdir(previewRoot),
+    readFile(new URL("../app/lib/use-persistent-history-state.ts", import.meta.url), "utf8"),
+    readFile(new URL("../app/lib/local-account.ts", import.meta.url), "utf8"),
+    readFile(new URL("../app/lib/knowledge-graph-domain.ts", import.meta.url), "utf8"),
+    readFile(new URL("../app/api/chat/route.ts", import.meta.url), "utf8"),
+    readFile(new URL("../app/lib/chat-models.ts", import.meta.url), "utf8"),
+    readFile(new URL("../app/api/chat/models/route.ts", import.meta.url), "utf8"),
+    readFile(new URL("../app/lib/chat-provider-runtime.ts", import.meta.url), "utf8"),
+    readFile(new URL("../app/lib/chat-errors.ts", import.meta.url), "utf8"),
   ]);
 
-  assert.deepEqual(files.sort(), ["SkeletonPreview.tsx", "preview.css"]);
-  assert.match(preview, /from "react-loading-skeleton"/);
-  assert.match(preview, /baseColor="#eceae7"/);
-  assert.match(preview, /highlightColor="#f9f8f6"/);
-  assert.match(preview, /duration=\{2\.8\}/);
-  assert.match(preview, /sites-skeleton-search-placeholder/);
-  assert.match(packageJson, /"react-loading-skeleton": "3\.5\.0"/);
-
-  const shellIndex = preview.indexOf('className="sites-skeleton-shell"');
-  const statusIndex = preview.indexOf('className="sites-skeleton-status"');
-  assert.ok(shellIndex >= 0 && statusIndex > shellIndex);
-  assert.match(css, /position:\s*fixed/);
-  assert.match(css, /inset:\s*0/);
-  assert.match(css, /opacity:\s*0\.52/);
-  assert.match(css, /prefers-reduced-motion:\s*reduce/);
-  assert.doesNotMatch(css, /#020617|canvas|pets|progress/i);
-  assert.doesNotMatch(
-    preview,
-    /loading-spinner|status-mark|status-progress|canvas|cookie|random/i,
-  );
-
-  assert.match(page, /export const metadata:\s*Metadata/);
-  assert.match(page, /"codex-preview": "development"/);
-  assert.match(page, /<SkeletonPreview \/>/);
-  assert.match(layout, /title:\s*"Starter Project"/);
-  assert.doesNotMatch(layout, /codex-preview|_sites-preview|themeColor|\bViewport\b/);
-  assert.doesNotMatch(css, /(^|\s)(html|body)\s*\{/m);
-
-  await assert.rejects(
-    access(new URL("public/_sites-preview", templateRoot)),
-  );
+  assert.match(page, /const createConversation = \(\) =>/);
+  assert.match(page, /const selectConversation = \(id: string\) =>/);
+  assert.match(page, /const startDigestSelection = \(\) =>/);
+  assert.match(page, /const toggleDigestConversation = \(id: string\) =>/);
+  assert.match(page, /const startDigestReview = async \(\) =>/);
+  assert.match(page, /fetch\("\/api\/knowledge-digests\/preview"/);
+  assert.match(page, /fetch\("\/api\/knowledge-digests\/commit"/);
+  assert.doesNotMatch(page, /const digestCards =/);
+  assert.match(page, /const deleteActive = \(\) =>/);
+  assert.match(page, /const moveConversationToTrash = \(id: string\) =>/);
+  assert.match(page, /const restoreTrashedConversation = \(id: string\) =>/);
+  assert.match(page, /const confirmConversationRemoval = \(\) =>/);
+  assert.match(page, /const selectChatModel = \(providerId: ChatProviderId, modelId: string\) =>/);
+  assert.match(localAccount, /knowledge-workbench-chat-drafts-v1/);
+  assert.match(page, /conversationQueryTerms\.every/);
+  assert.match(page, /const importData = async \(file: File\) =>/);
+  assert.match(page, /format: "zhijing-workbench"/);
+  assert.doesNotMatch(page, /className="model-picker"/);
+  assert.doesNotMatch(page, /className="settings-current-model"/);
+  assert.match(page, /className="provider-mode-cards"/);
+  assert.match(page, /className="provider-picker"/);
+  assert.match(page, /className="provider-config-card"/);
+  assert.match(page, /className="provider-model-checklist"/);
+  assert.match(page, /storageKeys\.providerSession/);
+  assert.match(page, /storageKeys\.providerDevice/);
+  assert.match(page, /userProviderConfigs\[providerId\]\?\.apiKey/);
+  assert.doesNotMatch(page, /thinking-mode/);
+  assert.match(page, /data-local-summary storage-/);
+  assert.match(page, /const togglePinnedConversation = \(id: string\) =>/);
+  assert.doesNotMatch(page, /const exportConversation =/);
+  assert.match(page, /const copyMessage = async \(id: number, text: string\) =>/);
+  assert.match(page, /const requestAssistantResponse = async/);
+  assert.match(page, /const stopGenerating = \(\) =>/);
+  assert.match(page, /const regenerateLastResponse = \(\) =>/);
+  assert.match(page, /fetch\("\/api\/chat"/);
+  assert.match(page, /event\.nativeEvent\.isComposing/);
+  assert.match(page, /<Markdown remarkPlugins=\{\[remarkGfm\]\}>/);
+  assert.match(page, /aria-label="回收站"/);
+  assert.doesNotMatch(page, /导出 Markdown/);
+  assert.doesNotMatch(page, /aria-label="添加附件"/);
+  assert.match(page, /trashedAt\?: string/);
+  assert.match(page, /archivedBeforeTrash\?: boolean/);
+  assert.match(page, /搜索标题或消息内容/);
+  assert.match(page, /移至回收站/);
+  assert.match(page, /清空回收站/);
+  assert.match(page, /永久删除/);
+  assert.match(page, /role="tablist" aria-label="对话管理分类"/);
+  assert.doesNotMatch(page, /window\.confirm\(`确定删除对话/);
+  assert.doesNotMatch(page, /window\.prompt\("重命名对话"/);
+  assert.match(page, /const openConversationContextMenu = \(/);
+  assert.match(page, /const confirmDigest = async \(\) =>/);
+  assert.match(page, /const beginInlineNodeEdit = \(/);
+  assert.match(page, /const saveInlineNodeEdit = \(\) =>/);
+  assert.match(page, /const toggleNodeCollapsed = \(/);
+  assert.match(page, /const openKnowledgeContextMenu = \(/);
+  assert.match(page, /const deleteKnowledgeNode = \(/);
+  assert.match(graphDomain, /export const getAncestors = \(/);
+  assert.match(page, /const removeTag = \(id: string\) =>/);
+  assert.match(page, /active\.messages\.reduce\(\(largest, message\)/);
+  assert.match(page, /URL\.createObjectURL/);
+  assert.match(page, /onCancel=\{\(event\)/);
+  assert.match(page, /overlay === "profile"/);
+  assert.match(page, /overlay === "settings"/);
+  assert.match(page, /overlay === "archive"/);
+  assert.match(page, /overlay === "graph"/);
+  assert.match(page, /function KnowledgeGraph\(/);
+  assert.match(page, /function computeGraphReachability\(/);
+  assert.match(page, /Adapted from Archify's authored-reachability contract \(MIT\)/);
+  assert.match(page, /const graphRelationships = useMemo<GraphRelationship\[]>/);
+  assert.match(page, /const graphSearchResults = useMemo/);
+  assert.match(page, /placeholder="搜索知识节点" aria-label="搜索知识图谱节点"/);
+  assert.match(page, /event\.key === "Enter" && graphSearchResults\[0\]/);
+  assert.match(page, /role="listbox" aria-label="知识节点搜索结果"/);
+  assert.match(page, /关系追踪/);
+  assert.match(page, /上游知识/);
+  assert.match(page, /下游知识/);
+  assert.match(page, /const applyTrace = \(direction: GraphTraceDirection\) =>/);
+  assert.match(page, /const resetGraphView = \(\) =>/);
+  assert.match(page, /const frameGraphNodes = \(requestedIds: string\[\], options: GraphCameraOptions\) =>/);
+  assert.match(page, /matchMedia\("\(prefers-reduced-motion: reduce\)"\)/);
+  assert.match(page, /includeNeighbors: true, padding: expanded \? 0\.58 : 0\.72/);
+  assert.match(page, /const overviewPadding = expanded \? 0\.14 : 0\.18/);
+  assert.match(page, /aria-label="显示完整知识图谱"/);
+  assert.match(page, /event\.key === "\/"/);
+  assert.match(page, /function GraphNodePreview\(/);
+  assert.match(page, /className=\{`mindmap-node-preview \$\{preview\.placement\}`\}/);
+  assert.match(page, /知识释义/);
+  assert.match(page, /查看知识文档/);
+  assert.match(page, /onNodeContextMenu=\{expanded && !digestReview \? \(event, node\) => openGraphContextMenu\(event, node\.id\) : undefined\}/);
+  assert.match(page, /编辑名称<\/button>/);
+  assert.match(page, /新增下级<\/button>/);
+  assert.match(page, /取消重点" : "标记重点"/);
+  assert.match(page, /nodesDraggable=\{expanded && !digestReview\}[\s\S]*nodesConnectable=\{expanded && !digestReview\}[\s\S]*elementsSelectable=\{expanded\}[\s\S]*edgesFocusable=\{expanded\}/);
+  assert.match(page, /退出知识图谱全屏/);
+  assert.match(page, /aria-label="进入全屏编辑知识图谱"[^>]*>[\s\S]*全屏编辑<\/button>/);
+  assert.match(page, /event\.key === "Escape"[\s\S]*setOverlay\(null\)/);
+  assert.doesNotMatch(page, /onNodeDoubleClick/);
+  assert.doesNotMatch(page, /else onOpenDetail\(node\.id\)/);
+  assert.match(page, /const showGraphPreview = \(/);
+  assert.match(page, /onNodeMouseEnter=\{\(event, node\) => showGraphPreview\(event, node\.id\)\}/);
+  assert.match(page, /knowledgeDescriptions\[node\.id\]/);
+  assert.doesNotMatch(page, /hint: expanded \? "单击阅读 · 右键编辑" : "点击打开知识文档"/);
+  assert.match(page, /className="graph-zoom-control"/);
+  assert.match(page, /aria-label="知识图谱缩放"/);
+  assert.match(page, /zoomTo\(nextZoom, \{ duration: graphMotionDuration\(160\) \}\)/);
+  assert.match(page, /const graphCameraEase = \(progress: number\) => 1 - Math\.pow\(1 - progress, 3\)/);
+  assert.match(page, /interpolate: "smooth" as const/);
+  assert.match(page, /minZoom: expanded \? 0\.65 : 0\.72/);
+  assert.match(page, /const minimumGraphZoom = expanded \? 0\.5 : 0\.28/);
+  assert.match(page, /min=\{minimumGraphZoom\} max="1\.6" step="0\.05"/);
+  assert.match(page, /graphZoom \+ 0\.15/);
+  assert.match(page, /graphZoom - 0\.15/);
+  assert.match(page, /primaryParentId/);
+  assert.match(page, /additionalParentIds/);
+  assert.match(page, /const updateKnowledgeNode = \(/);
+  assert.match(page, /const connectKnowledgeNodes = \(/);
+  assert.match(graphDomain, /export const getAllDescendants = \(/);
+  assert.match(graphDomain, /export const arrangeMindMapPositions = \(/);
+  assert.match(page, /const toggleImportantNode = \(/);
+  assert.match(page, /knowledge-title-\$\{node\.id\}/);
+  assert.doesNotMatch(page, /list-relation-overlay/);
+  assert.doesNotMatch(page, /ListRelationLine/);
+  assert.doesNotMatch(page, /setHoveredKnowledgeNodeId/);
+  assert.match(page, /const conversationGroups =/);
+  assert.match(page, /onContextMenu=\{\(event\) => openConversationContextMenu\(event, conversation\.id\)\}/);
+  assert.match(page, /className="conversation-context-menu"/);
+  assert.doesNotMatch(page, /className="message-sources"/);
+  assert.match(page, /const sendKnowledgeQuestion = /);
+  assert.match(page, /function KnowledgeQaWorkspace\(/);
+  assert.match(page, /你可以基于当前知识库提问/);
+  assert.doesNotMatch(page, /普通对话不检索知识库 ·/);
+  assert.match(page, /Enter 发送 · 文档会随对话一起消化/);
+  assert.match(page, /上传文档作为对话上下文/);
+  assert.match(page, /sourceDocuments/);
+  assert.match(page, /className="rag-source-grid"/);
+  assert.match(page, /候选审核/);
+  assert.doesNotMatch(page, /className="attachment-chip"/);
+  assert.match(page, /aria-label="切换模型"/);
+  assert.match(page, /onClick=\{\(\) => openKnowledgeDetail\(node\.id\)\}/);
+  assert.doesNotMatch(page, /className="knowledge-level-guides"/);
+  assert.doesNotMatch(page, /const primaryLines =/);
+  assert.doesNotMatch(page, /const placeSide =/);
+  assert.match(graphDomain, /y: depth \* rowGap/);
+  assert.match(page, /id="top" type="source"/);
+  assert.match(page, /id="bottom" type="source"/);
+  assert.match(page, /id="left" type="source"/);
+  assert.match(page, /id="right" type="source"/);
+  assert.match(page, /type: "default"/);
+  assert.match(page, /animated: true/);
+  assert.match(page, /meta: node\.detached \? "未连接节点" : !node\.primaryParentId \? "中心主题" : `\$\{node\.depth\}级节点`/);
+  assert.doesNotMatch(page, /另关联 \$\{node\.additionalParentIds\.length\} 个主题/);
+  assert.match(page, /className: `flow-node \$\{node\.detached \? "detached" : ""\} \$\{traceResult \? traceNodeIds\.has\(node\.id\) \? "trace-match" : "trace-muted" : ""\}/);
+  assert.match(page, /className: "primary-edge",\s+deletable: false,\s+selectable: true,\s+interactionWidth: 52/);
+  assert.match(page, /className: "related-edge",\s+animated: true,\s+deletable: false,\s+selectable: true,\s+interactionWidth: 52/);
+  assert.doesNotMatch(page, /层级导轨旁/);
+  assert.match(page, /className="inline-rename-editor"/);
+  assert.match(page, /className="inline-child-editor"/);
+  assert.match(page, /className="knowledge-context-menu"/);
+  assert.match(page, /const createBlankKnowledgeNode = \(/);
+  assert.match(page, /detached: !parent/);
+  assert.match(page, /source\.detached \|\| target\.detached/);
+  assert.match(page, /const disconnectKnowledgeNodes = \(/);
+  assert.match(page, /const openKnowledgeDetail = \(/);
+  assert.match(page, /const showKnowledgeGraphFromDetail = \(\) =>/);
+  assert.match(page, /const askAboutKnowledgeFromDetail = \(\) =>/);
+  assert.match(page, /function KnowledgeDetailPanel\(/);
+  assert.match(page, /overlay === "detail"/);
+  assert.match(page, /#knowledge=/);
+  assert.match(page, /const knowledgeDocuments:/);
+  assert.match(page, /const detailArchivedConversations =/);
+  assert.match(page, /KNOWLEDGE DOCUMENT/);
+  assert.match(page, /knowledge-document-panel/);
+  assert.match(page, /className="archived-source-list"/);
+  assert.match(page, /查看知识点详情/);
+  assert.match(page, /onNodesDelete=\{expanded && !digestReview \? deleteGraphNodes : undefined\}/);
+  assert.match(page, /onEdgeClick=\{expanded \? selectGraphEdge : undefined\}/);
+  assert.match(page, /onEdgeContextMenu=\{expanded && !digestReview \? openGraphEdgeContextMenu : undefined\}/);
+  assert.match(page, /connectionMode=\{ConnectionMode\.Loose\}/);
+  assert.match(page, /connectionRadius=\{64\}/);
+  assert.match(page, /window\.addEventListener\("keydown", deleteSelectedEdge\)/);
+  assert.match(page, /primaryParentId: undefined, detached: true/);
+  assert.match(page, /setPendingNodeDeleteId\(id\)/);
+  assert.match(page, /className="small-dialog destructive-confirmation"/);
+  assert.doesNotMatch(page, /window\.confirm\(deletePrompt\)/);
+  assert.match(page, /设为主要层级/);
+  assert.match(page, /previewOpenTimerRef\.current = window\.setTimeout/);
+  assert.match(page, /\}, 320\);/);
+  assert.match(page, /知识释义/);
+  assert.doesNotMatch(page, /知识文档预览/);
+  assert.match(page, /查看知识图谱/);
+  assert.match(page, /基于此知识提问/);
+  assert.doesNotMatch(page, /在列表中定位/);
+  assert.doesNotMatch(page, /关联当前会话/);
+  assert.doesNotMatch(page, /overlay === "relation"/);
+  assert.doesNotMatch(page, /管理跨父级关联/);
+  assert.match(page, /查看知识点详情/);
+  assert.match(page, /新增下级/);
+  assert.match(page, /删除当前节点/);
+  assert.match(page, /新建空白节点/);
+  assert.doesNotMatch(page, /新建一级节点/);
+  assert.match(page, /graph-priority-mark/);
+  assert.match(page, /className=\{`secondary-button graph-editor-priority/);
+  assert.match(page, /aria-pressed=\{importantNodeIds\.includes\(editingNode\.id\)\}/);
+  assert.match(page, /已标记重点/);
+  assert.match(page, /level-\$\{Math\.min\(data\.level, 4\)\}/);
+  assert.match(page, /selectedTagNodes\.map/);
+  assert.doesNotMatch(page, /className="knowledge-summary"/);
+  assert.doesNotMatch(page, /setOverlay\("knowledge"\)/);
+  assert.match(page, /className="global-rail"/);
+  assert.match(page, /aria-label="知识图谱"/);
+  assert.match(page, /aria-label="切换知识库"/);
+  assert.match(page, /aria-label="知识库问答"/);
+  assert.match(page, /知识图谱管理/);
+  assert.match(page, /createKnowledgeLibrary/);
+  assert.match(page, /switchKnowledgeLibrary/);
+  assert.doesNotMatch(page, /在主题下添加知识点/);
+  assert.doesNotMatch(page, /className="knowledge-qa-entry/);
+  assert.match(page, /className="archive-panel conversation-manager"/);
+  assert.match(page, /className="archive-page-list"/);
+  assert.match(page, /常规设置/);
+  assert.match(page, /type ColorTheme = "violet" \| "ocean" \| "teal"/);
+  assert.match(localAccount, /knowledge-workbench-color-theme/);
+  assert.match(page, /document\.documentElement\.dataset\.colorTheme = colorTheme/);
+  assert.match(page, /主题与 Logo 色板/);
+  assert.match(page, /role="radiogroup"/);
+  assert.match(page, /data-theme-swatch=\{theme\.id\}/);
+  assert.match(page, /aria-checked=\{colorTheme === theme\.id\}/);
+  assert.doesNotMatch(page, /常规与归档/);
+  assert.match(page, /type: Math\.abs\(node\.position\.x - primaryParent\.position\.x\) < 1 \? "straight" : "step"/);
+  assert.doesNotMatch(page, /<legend>其他关联主题<\/legend>/);
+  assert.match(page, /节点关系直接在画布上编辑/);
+  assert.match(page, /aria-label="进入全屏编辑知识图谱"/);
+  assert.match(page, /from "@xyflow\/react"/);
+  assert.match(page, /from "@phosphor-icons\/react"/);
+  assert.doesNotMatch(page, /Math\.max\(\.\.\.messages/);
+  assert.match(layout, /title: "知径 · AI 学习工作台"/);
+  assert.match(styles, /\.node-row-actions \.knowledge-priority\.active \{ opacity: 1; pointer-events: auto;/);
+  assert.doesNotMatch(styles, /\.knowledge-level-guides/);
+  assert.match(styles, /@keyframes relation-dash-flow/);
+  assert.doesNotMatch(styles, /\.list-relation-overlay/);
+  assert.doesNotMatch(styles, /\.list-relation(?:\s|\{|\.)/);
+  assert.match(styles, /\.knowledge-row \{[^}]*grid-template-columns: 14px 18px minmax\(0, 1fr\) 76px/);
+  assert.match(styles, /\.node-row-actions \{[^}]*grid-column: 4/);
+  assert.match(page, /onClick=\{\(\) => beginInlineNodeEdit\("child", node\)\}/);
+  assert.match(page, /onClick=\{\(\) => beginInlineNodeEdit\("rename", node\)\}/);
+  assert.match(page, /aria-label=\{`在 \$\{node\.title\} 下新增知识点`\}/);
+  assert.match(page, /aria-label=\{`重命名 \$\{node\.title\}`\}/);
+  assert.match(styles, /\.workspace-shell \{[^}]*grid-template-columns: 68px var\(--knowledge-width, 400px\) var\(--history-width, 215px\) minmax\(460px, 1fr\)/);
+  assert.match(styles, /\.workspace-shell \{[^}]*grid-template-rows: minmax\(0, 1fr\)/);
+  assert.match(page, /storageKey: storageKeys\.workbench/);
+  assert.match(page, /commitWorkbench\("删除知识节点"/);
+  assert.match(page, /commitWorkbench\("一键整理图谱"/);
+  assert.match(page, /setGraphArrangeRevision\(\(revision\) => revision \+ 1\)/);
+  assert.match(page, /arrangeRevision=\{graphArrangeRevision\}/);
+  assert.match(page, /appliedArrangeRevisionRef/);
+  assert.match(page, /const runUndo = \(\) =>/);
+  assert.match(page, /const runRedo = \(\) =>/);
+  assert.match(page, /event\.shiftKey\) runRedo\(\)/);
+  assert.match(page, /className="column-resizer knowledge-resizer"/);
+  assert.match(page, /compact-panel-\$\{compactPanel\}/);
+  assert.match(styles, /\.compact-panel-knowledge \.knowledge-sidebar, \.compact-panel-history \.conversation-sidebar \{ display: flex; \}/);
+  assert.doesNotMatch(styles, /@media \(max-width: 920px\)[\s\S]*?\.knowledge-sidebar \{ display: none; \}/);
+  assert.match(persistentState, /window\.localStorage\.setItem\(storageKey/);
+  assert.match(persistentState, /window\.addEventListener\("storage", applyExternalUpdate\)/);
+  assert.match(persistentState, /pastRef\.current/);
+  assert.match(persistentState, /futureRef\.current/);
+  assert.match(styles, /\.knowledge-sidebar \{[^}]*min-height: 0;[^}]*overflow: hidden/);
+  assert.doesNotMatch(styles, /\.flow-canvas \{[^}]*padding-right/);
+  assert.match(styles, /\.graph-zoom-control \{[^}]*right: 102px;[^}]*bottom: 10px;[^}]*display: flex/);
+  assert.match(styles, /\.flow-graph\.expanded \.graph-zoom-control \{[^}]*position: static;[^}]*margin-left: auto/);
+  assert.match(styles, /\.graph-workbench-toolbar \{[^}]*grid-row: 1/);
+  assert.doesNotMatch(styles, /\.mindmap-node-card\.linked/);
+  assert.match(styles, /\.graph-zoom-control input\[type="range"\] \{[^}]*writing-mode: horizontal-tb/);
+  assert.match(styles, /\.react-flow__edge\.related-edge/);
+  assert.match(styles, /\.react-flow__edge\.related-edge\.selected/);
+  assert.match(styles, /\.flow-graph\.trace-active \.react-flow__node\.trace-muted/);
+  assert.match(styles, /\.flow-graph\.trace-active \.react-flow__edge\.primary-edge\.trace-match/);
+  assert.match(styles, /\.react-flow__node\.camera-target \.mindmap-node-card/);
+  assert.match(styles, /\.graph-camera-chip/);
+  assert.match(styles, /\.graph-node-finder/);
+  assert.match(styles, /\.graph-node-finder\.compact/);
+  assert.match(styles, /\.graph-finder-results/);
+  assert.match(styles, /\.graph-preview-detail-button/);
+  assert.match(styles, /\.graph-context-menu/);
+  assert.match(styles, /\.graph-trace-panel/);
+  assert.match(styles, /\.react-flow__edge-interaction \{ stroke-width: 52;/);
+  assert.match(styles, /\.mindmap-node-preview\.right::after/);
+  assert.match(styles, /\.react-flow__handle \{[^}]*width: 8px;[^}]*height: 8px/);
+  assert.match(styles, /\.react-flow__handle::before \{[^}]*width: 48px;[^}]*height: 48px/);
+  assert.match(styles, /\.react-flow__handle > span \{[^}]*width: 28px;[^}]*height: 28px/);
+  assert.match(styles, /\.destructive-confirmation/);
+  assert.match(styles, /\.edge-context-menu/);
+  assert.match(styles, /\.react-flow__edge\.primary-edge\.selected/);
+  assert.match(styles, /\.graph-browse-badge/);
+  assert.match(styles, /\.graph-compact-fit-button/);
+  assert.match(styles, /\.react-flow__handle > span/);
+  assert.match(styles, /\.react-flow__handle \{[^}]*opacity: 0;/);
+  assert.match(styles, /\.react-flow__handle:hover[^}]*opacity: 1;/);
+  assert.match(styles, /\.graph-priority-mark/);
+  assert.match(page, /className="graph-priority-mark"[^>]*><Star size=\{16\}/);
+  assert.match(styles, /\.mindmap-node-card \{[^}]*display: flex;[^}]*align-items: center;[^}]*min-height: 58px/);
+  assert.match(styles, /\.mindmap-node-card \{[^}]*width: 168px/);
+  assert.match(styles, /\.graph-editor-actions \.graph-editor-priority\.active/);
+  assert.match(styles, /\.graph-priority-mark \{[^}]*top: 50%;[^}]*transform: translateY\(-50%\)/);
+  assert.match(styles, /--type-body: 15px/);
+  assert.match(styles, /\.flow-node-label strong \{[^}]*font-size: 16px/);
+  assert.match(styles, /\.flow-node-label small \{[^}]*font-size: var\(--type-caption\)/);
+  assert.match(styles, /\.mindmap-node-card\.root \.flow-node-label strong \{[^}]*font-size: var\(--type-subtitle\)/);
+  assert.match(styles, /--graph-level-0: #10275a/);
+  assert.match(styles, /--graph-level-1: #193d86/);
+  assert.match(styles, /--graph-level-2: #2855ad/);
+  assert.match(styles, /--graph-level-3: #3a69c6/);
+  assert.match(styles, /--graph-level-4: #507bcf/);
+  assert.match(styles, /html\[data-color-theme="ocean"\] \{[^}]*--accent: #2768c7;[^}]*--graph-level-0: #0a284d;/);
+  assert.match(styles, /html\[data-color-theme="teal"\] \{[^}]*--accent: #168878;[^}]*--graph-level-0: #04342d;/);
+  assert.match(styles, /html\[data-color-theme="ocean"\] \{[^}]*--zhijing-left-arc-start: #55b8f3;[^}]*--zhijing-word-path-end: #17417f;/);
+  assert.match(styles, /html\[data-color-theme="teal"\] \{[^}]*--zhijing-left-arc-start: #39c4b2;[^}]*--zhijing-word-path-end: #0b554c;/);
+  assert.match(styles, /\.theme-color-options button\.active \{[^}]*border-color: var\(--accent\);[^}]*background: var\(--accent-soft\)/);
+  assert.match(styles, /\.composer-box:focus-within \{[^}]*border-color: var\(--accent-focus\);[^}]*var\(--accent-soft\)/);
+  assert.match(styles, /\.knowledge-qa-workspace \{[^}]*grid-template-rows:[^}]*background: #f7f9fd;/);
+  assert.match(styles, /\.mindmap-node-card\.level-1 \{[^}]*background: var\(--graph-level-1\)/);
+  assert.match(styles, /\.mindmap-node-card\.level-2 \{[^}]*background: var\(--graph-level-2\)/);
+  assert.match(styles, /\.mindmap-node-card\.level-3 \{[^}]*background: var\(--graph-level-3\)/);
+  assert.match(styles, /\.mindmap-node-card\.level-4 \{[^}]*background: var\(--graph-level-4\); color: #fff;/);
+  assert.match(styles, /\.mindmap-node-card:not\(\.root\):not\(\.detached\) \.flow-node-label small \{ color: #fff; \}/);
+  assert.match(styles, /\.mindmap-node-preview \{[^}]*position: absolute;[^}]*pointer-events: auto;[^}]*animation: graph-preview-in/);
+  assert.match(styles, /@keyframes graph-preview-in/);
+  assert.match(styles, /\.knowledge-detail-panel/);
+  assert.match(styles, /\.knowledge-document-layout/);
+  assert.match(styles, /\.conversation-context-menu/);
+  assert.match(styles, /\.conversation-manager-toolbar/);
+  assert.match(styles, /\.conversation-manager-tabs/);
+  assert.match(styles, /\.archive-card-actions/);
+  assert.match(styles, /\.message-actions/);
+  assert.match(styles, /\.typing-indicator/);
+  assert.match(styles, /\.chat-error-banner/);
+  assert.match(styles, /\.prompt-suggestions/);
+  assert.match(styles, /\.conversation-pin/);
+  assert.match(styles, /\.archive-panel/);
+  assert.match(styles, /\.knowledge-qa-workspace/);
+  assert.match(styles, /\.rag-source-grid/);
+  assert.match(styles, /\.archived-message-preview/);
+  assert.match(styles, /\.graph-editor-overview/);
+  assert.doesNotMatch(packageJson, /react-loading-skeleton/);
+  assert.match(packageJson, /react-markdown/);
+  assert.match(packageJson, /remark-gfm/);
+  assert.match(providerRuntime, /DEEPSEEK_API_KEY/);
+  assert.match(providerRuntime, /searchParams\.set\("providers", "qwen"\)/);
+  assert.match(providerRuntime, /searchParams\.set\("capabilities", "TG"\)/);
+  assert.match(providerRuntime, /searchParams\.set\("page_size", "5"\)/);
+  assert.match(chatRoute, /providerRuntimes/);
+  assert.match(chatRoute, /providerId/);
+  assert.match(chatRoute, /modelId/);
+  assert.match(chatRoute, /PROVIDER_UNCONFIGURED/);
+  assert.match(chatErrors, /RATE_LIMIT/);
+  assert.match(chatRoute, /CONTEXT_TOO_LONG/);
+  assert.match(chatRoute, /const upstreamController = new AbortController\(\)/);
+  assert.match(chatRoute, /upstreamController\.abort\(reason\)/);
+  assert.match(chatRoute, /CHAT_TOTAL_TIMEOUT_MS/);
+  assert.match(chatRoute, /180_000/);
+  assert.match(chatRoute, /if \(data === "\[DONE\]"\) return "done"/);
+  assert.match(chatRoute, /PROVIDER_CONNECT_TIMEOUT/);
+  assert.match(chatRoute, /PROVIDER_FIRST_TOKEN_TIMEOUT/);
+  assert.match(chatRoute, /PROVIDER_TOTAL_TIMEOUT/);
+  assert.match(chatRoute, /await cancelReader\(reason\)/);
+  assert.match(chatRoute, /SHARED_CONCURRENCY_LIMIT|reserveSharedTestRequest/);
+  assert.match(chatRoute, /body\.enable_thinking = false/);
+  assert.match(chatRoute, /BAILIAN_SHARED_MAX_OUTPUT_TOKENS/);
+  assert.match(chatRoute, /: 4096/);
+  assert.match(chatRoute, /finishOutcome === "truncated"/);
+  assert.match(chatRoute, /OUTPUT_TRUNCATED/);
+  assert.match(chatRoute, /stream: true/);
+  assert.match(chatRoute, /这是普通 Agent 对话/);
+  assert.match(chatRoute, /不能检索、引用或声称访问用户的知识图谱/);
+  assert.match(chatModels, /export type ChatProviderId = "deepseek" \| "bailian" \| "openai" \| "openrouter" \| "ollama"/);
+  assert.match(chatModels, /deepseek-v4-pro/);
+  assert.match(modelRoute, /cache-control": "no-store"/);
+  assert.match(modelRoute, /error\.name === "TimeoutError"/);
+  assert.match(providerRuntime, /response\.status === 429/);
 });
