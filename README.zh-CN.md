@@ -12,6 +12,7 @@
 
 <p align="center">
   <a href="./README.md">English</a> ·
+  <a href="https://www.jobwindmark.bond">在线体验</a> ·
   <a href="#快速开始">快速开始</a> ·
   <a href="./docs/项目核心算法竞品分析.md">算法分析</a> ·
   <a href="./CONTRIBUTING.md">参与贡献</a>
@@ -29,6 +30,7 @@
 
 > [!IMPORTANT]
 > 知径目前是面向本地评估和受控演示的公开预览项目。浏览器本地账户不等同于生产级认证，当前版本也不是可直接公网开放的多租户服务。
+> 在线体验入口使用独立体验码，请从项目维护者或赛事材料获取。
 
 ## 为什么做知径
 

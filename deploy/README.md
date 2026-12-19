@@ -94,7 +94,10 @@ curl http://127.0.0.1:3000/api/health
 虚拟环境，并与主应用共用 `/etc/zhijing/zhijing.env`。环境文件需同时提供
 `OPENJIUWEN_API_BASE`、`OPENJIUWEN_API_KEY`、`OPENJIUWEN_MODEL`、
 `OPENJIUWEN_ALLOWED_MODELS` 与 `OPENJIUWEN_SERVICE_TOKEN`；sidecar 仅监听
-`127.0.0.1:8765`。
+`127.0.0.1`。端口由 `OPENJIUWEN_PORT` 指定，主应用的
+`OPENJIUWEN_SIDECAR_URL` 必须与之保持一致；若现有 Cloudflare Tunnel 已占用
+`8765`，可把 sidecar 改为 `8766`，并让 Nginx 在 `127.0.0.1:8765` 接收 Tunnel
+流量。
 
 更新版本时先构建，再执行 `sudo systemctl restart zhijing-demo`。服务异常退出会自动重启；连续 OOM 时必须降低并发或迁移构建过程，不能简单提高 Node 内存上限。
 

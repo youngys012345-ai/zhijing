@@ -10,7 +10,6 @@ Group=zhijing
 WorkingDirectory=/opt/zhijing/current/integrations/openjiuwen
 EnvironmentFile=/etc/zhijing/zhijing.env
 Environment=OPENJIUWEN_HOST=127.0.0.1
-Environment=OPENJIUWEN_PORT=8765
 ExecStart=/opt/zhijing/venv/bin/zhijing-openjiuwen
 Restart=on-failure
 RestartSec=5

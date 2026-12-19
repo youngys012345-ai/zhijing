@@ -12,6 +12,7 @@
 
 <p align="center">
   <a href="./README.zh-CN.md">简体中文</a> ·
+  <a href="https://www.jobwindmark.bond">Live demo</a> ·
   <a href="#quickstart">Quickstart</a> ·
   <a href="./docs/项目核心算法竞品分析.md">Algorithm analysis</a> ·
   <a href="./CONTRIBUTING.md">Contributing</a>
@@ -29,6 +30,7 @@
 
 > [!IMPORTANT]
 > Zhijing is a public-preview project for local evaluation and controlled demos. Browser-local accounts are not production authentication, and the current build is not a production multi-tenant service.
+> The hosted demo uses a separate access code available from the maintainer or competition materials.
 
 ## Why Zhijing
 
