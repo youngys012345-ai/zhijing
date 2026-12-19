@@ -83,11 +83,18 @@ sudo chmod 640 /etc/zhijing/zhijing.env
 ## 应用服务
 
 ```bash
+sudo cp deploy/systemd/zhijing-openjiuwen.service /etc/systemd/system/
 sudo cp deploy/systemd/zhijing-demo.service /etc/systemd/system/
 sudo systemctl daemon-reload
-sudo systemctl enable --now zhijing-demo
+sudo systemctl enable --now zhijing-openjiuwen zhijing-demo
 curl http://127.0.0.1:3000/api/health
 ```
+
+非容器部署时，openJiuwen sidecar 使用 `/opt/zhijing/venv` 中的 Python 3.11+
+虚拟环境，并与主应用共用 `/etc/zhijing/zhijing.env`。环境文件需同时提供
+`OPENJIUWEN_API_BASE`、`OPENJIUWEN_API_KEY`、`OPENJIUWEN_MODEL`、
+`OPENJIUWEN_ALLOWED_MODELS` 与 `OPENJIUWEN_SERVICE_TOKEN`；sidecar 仅监听
+`127.0.0.1:8765`。
 
 更新版本时先构建，再执行 `sudo systemctl restart zhijing-demo`。服务异常退出会自动重启；连续 OOM 时必须降低并发或迁移构建过程，不能简单提高 Node 内存上限。
 

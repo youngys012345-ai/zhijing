@@ -1,7 +1,7 @@
 [Unit]
 Description=Zhijing lightweight demo
-After=network-online.target
-Wants=network-online.target
+After=network-online.target zhijing-openjiuwen.service
+Wants=network-online.target zhijing-openjiuwen.service
 
 [Service]
 Type=simple
